@@ -641,7 +641,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-sty]');if(
 renderPer();
 let S=null;try{S=JSON.parse(localStorage.getItem(SK))}catch(e){}
 if(S&&S.p&&!new URLSearchParams(location.search).has('new')){mine=true;per=S.p;const G=genes(per);sex=per.sex||'f';pal=G.c;hair=G.h;body=G.b;ageLv=G.al;yLv=G.yl;items=G.it;if(typeof S.coin==='number')coin=Math.max(S.coin,5000);owned=new Set(S.owned||['normal']);gear=new Set((S.gear||[]).filter(k=>GEAR[k]));eq={};claimed=S.day===new Date().toDateString()&&!!S.claimed;if(S.v){$('sl').value=S.v[0];$('sp').value=S.v[1];$('wt').value=S.v[2]}$('birth').hidden=true;applyLook()}
-else{startBirth();applyLook();if(friend)head('친구가 궁합을 보냈어요','나의 생활로<br>모스가 태어나요','질문 6개에 답하면 내 모스가 태어나고, 친구 모스와 궁합을 볼 수 있어요.')}
+else{startBirth();applyLook();if(friend)head('친구가 궁합을 보냈어요','나는 어떤 털실<br>캐릭터로 태어날까?','질문 6개에 답하면 내 캐릭터가 태어나고, 친구 캐릭터와 궁합을 볼 수 있어요.')}
 }
 </script>
 </body>
