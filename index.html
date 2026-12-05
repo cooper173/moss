@@ -1,0 +1,579 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>모스 프로토타입</title>
+<link rel="artifact-thumbnail" href="thumb.png">
+<meta name="description" content="수면·걸음·운동·나이로 태어나는 나만의 캐릭터, 모스. 30초 질문으로 만들어 보세요.">
+<meta property="og:title" content="나의 생활로 태어나는 모스">
+<meta property="og:description" content="수면·걸음·운동·나이로 3,360가지 중 하나뿐인 캐릭터가 태어나요.">
+<meta property="og:image" content="thumb.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700;900&display=swap" rel="stylesheet">
+<style>
+/* VOICE calm everyday health app; the cartoon character is the only loud thing
+   IDEA a daily check-in card with your character, like a clean wellness app's today screen
+   PICTURE the character large on a soft state-coloured card, small speech bubble
+   COLOUR off-white ground, white cards, ink #111, one violet accent from the hair, soft state tints
+   TYPE Noto Sans KR throughout, heavy weights for numbers
+   LAYOUT one phone screen: header, character card, quest list, button, tab bar; test panel beside or below */
+:root{color-scheme:light dark;--bg:light-dark(#e9e9ee,#0e0e12);--ink:light-dark(#111,#eee);--soft:light-dark(#6b6b78,#a3a3b2);--line:light-dark(#d9d9e2,#2a2a33);--card:light-dark(#fff,#18181d)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 "Noto Sans KR",system-ui,sans-serif;overflow-x:clip}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible{outline:2px solid #6e56cf;outline-offset:2px}
+.wrap{display:flex;gap:28px;justify-content:center;align-items:flex-start;padding:16px}
+.ph{--k:#111;--g:#7a7a86;--l:#eeeef2;--a:#6e56cf;--ok:#2bb673;width:min(420px,100%);height:min(calc(100svh - 32px),880px);min-height:660px;position:relative;overflow:hidden;background:#f6f6f8;color:var(--k);border-radius:36px;display:grid;grid-template-rows:auto minmax(0,1fr) auto;box-shadow:0 20px 50px rgba(20,20,40,.18)}
+.hd{display:flex;align-items:center;gap:8px;padding:18px 18px 10px}
+.hd h1{flex:1;margin:0;font-size:24px;font-weight:900;letter-spacing:-.02em;line-height:1.1}
+.hd h1 small{display:block;font-size:12px;font-weight:500;color:var(--g);letter-spacing:0}
+.chip{display:flex;align-items:center;gap:4px;height:32px;padding:0 10px;border-radius:16px;background:#fff;font-weight:700;font-size:13px;white-space:nowrap;border:0;box-shadow:0 1px 3px rgba(0,0,0,.06)}
+.chip svg{width:16px;height:16px}
+.chip[aria-pressed=true]{background:#ffe6f0;color:#c2185b}
+.view{overflow:auto;scrollbar-width:none;min-height:0}
+.view::-webkit-scrollbar{display:none}
+.view[hidden]{display:none}
+.home{display:grid;grid-template-rows:minmax(0,1fr) auto auto;height:100%;padding:0 14px}
+.hero{position:relative;border-radius:26px;background:var(--t,#e8f6df);overflow:hidden;transition:background .35s;min-height:260px}
+.spr{position:absolute;left:0;right:0;top:72px;bottom:46px}
+.spr img{position:absolute;left:50%;bottom:0;max-height:100%;max-width:94%;transform:translateX(-50%);opacity:0;transition:opacity .25s}
+.spr img.on{opacity:1}
+.sh{position:absolute;left:50%;bottom:40px;width:46%;height:16px;transform:translateX(-50%);border-radius:50%;background:rgba(0,0,0,.08)}
+.bub{position:absolute;left:14px;top:14px;max-width:calc(100% - 110px);background:#fff;border-radius:16px 16px 16px 4px;padding:8px 12px;font-size:13.5px;font-weight:500;line-height:1.4;box-shadow:0 2px 8px rgba(0,0,0,.06)}
+.st{position:absolute;right:14px;top:16px;font-size:12px;font-weight:700;background:rgba(255,255,255,.75);padding:3px 10px;border-radius:12px;white-space:nowrap}
+.lvl{position:absolute;left:14px;right:14px;bottom:12px;display:flex;align-items:center;gap:10px;font-size:12px;font-weight:700}
+.lvl span{white-space:nowrap}
+.lvl em{font-style:normal;color:var(--g);font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.lvl .xp{flex:1;height:6px;border-radius:3px;background:rgba(255,255,255,.7);overflow:hidden;min-width:40px}
+.lvl .xp i{display:block;height:100%;background:var(--k);border-radius:3px;transition:width .5s}
+.qs{background:#fff;border-radius:22px;margin-top:10px;padding:4px 14px}
+.q{display:grid;grid-template-columns:34px minmax(0,1fr) auto;gap:10px;align-items:center;padding:9px 0;border:0;background:none;width:100%;text-align:left}
+.q+.q{border-top:1px solid var(--l)}
+.q .ic{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;background:var(--l)}
+.q .ic svg{width:18px;height:18px}
+.q b{display:block;font-size:14px;font-weight:700}
+.q .ln{height:5px;border-radius:3px;background:var(--l);margin-top:4px;overflow:hidden}
+.q .ln i{display:block;height:100%;border-radius:3px;background:var(--c);transition:width .4s}
+.q .v{font-size:13px;font-weight:700;white-space:nowrap;text-align:right}
+.q .v small{display:block;font-size:11px;font-weight:500;color:var(--g)}
+.q.done .v{color:var(--ok)}
+.act{padding:10px 0 12px}
+.cta{width:100%;height:54px;border:0;border-radius:27px;background:var(--k);color:#fff;font-weight:700;font-size:16px;display:flex;align-items:center;justify-content:center;gap:8px}
+.cta.go{background:var(--a)}
+.cta i{font-style:normal;font-size:12px;background:rgba(255,255,255,.22);border-radius:10px;padding:1px 8px}
+.nav{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));padding:6px 6px 12px;background:#fff;border-top:1px solid var(--l)}
+.nv{border:0;background:none;color:#a5a5b2;display:flex;flex-direction:column;align-items:center;gap:1px;font-size:11px;font-weight:500;min-height:48px;position:relative}
+.nv[aria-selected=true]{color:var(--k);font-weight:700}
+.nv i{position:absolute;top:2px;right:calc(50% - 20px);background:#ef4444;color:#fff;font:700 10px/16px "Noto Sans KR",sans-serif;font-style:normal;border-radius:8px;padding:0 5px}
+.pad{padding:4px 16px 20px}
+.pad h2{margin:0;font-size:21px;font-weight:900;letter-spacing:-.02em}
+.pad>p{margin:2px 0 14px;font-size:13px;color:var(--g)}
+.list{background:#fff;border-radius:20px;padding:4px 14px}
+.wk{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px;margin-top:12px;background:#fff;border-radius:20px;padding:12px;text-align:center;font-size:11px;color:var(--g)}
+.wk b{display:grid;place-items:center;aspect-ratio:1;border-radius:50%;margin:4px auto 0;width:min(32px,100%);background:var(--l);font-size:12px;color:#a5a5b2}
+.wk .h1{background:#dcf4e7;color:#1d7a4d}.wk .h2{background:#9fe0bf;color:#0f5133}.wk .h3{background:var(--ok);color:#fff}
+.wk .t b{box-shadow:0 0 0 2px var(--k)}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.cd{background:#fff;border-radius:18px;padding:8px 8px 10px}
+.cd .im{aspect-ratio:1;border-radius:12px;position:relative;overflow:hidden;background:var(--t)}
+.cd img{position:absolute;left:50%;bottom:4%;height:90%;max-width:92%;transform:translateX(-50%);object-fit:contain}
+.cd.lock img{filter:brightness(0);opacity:.15}
+.cd.lock .im{background:var(--l)}
+.cd.lock .im::after{content:"?";position:absolute;inset:0;display:grid;place-items:center;font-size:36px;font-weight:900;color:#c4c4cf}
+.cd small{display:block;font-size:11px;color:var(--g);margin:6px 2px 0}
+.cd b{display:block;font-size:14px;margin:0 2px}
+.bx{aspect-ratio:1;max-width:240px;margin:6px auto 16px;border-radius:24px;background:#fff;display:grid;place-items:center}
+.bx svg{width:58%}
+.odds{background:#fff;border-radius:18px;padding:10px 14px;margin-top:14px;font-size:13px}
+.odds div{display:flex;justify-content:space-between;padding:4px 0}
+.mod{position:absolute;inset:0;background:rgba(17,17,17,.55);display:grid;place-items:center;z-index:10;opacity:0;pointer-events:none;transition:opacity .2s}
+.mod.on{opacity:1;pointer-events:auto}
+.card{width:80%;background:#fff;border-radius:26px;padding:16px;text-align:center}
+.stage{aspect-ratio:1;border-radius:18px;background:var(--t,#f1eefc);position:relative;overflow:hidden;display:grid;place-items:center}
+.stage svg{width:56%;transition:transform .25s}
+.stage img{position:absolute;left:50%;bottom:4%;height:90%;max-width:92%;object-fit:contain;transform:translateX(-50%) scale(.7);opacity:0;transition:opacity .3s,transform .35s cubic-bezier(.3,1.5,.5,1)}
+.card.open .stage img{opacity:1;transform:translateX(-50%) scale(1)}
+.card.open .stage svg{transform:scale(0)}
+.shake svg{animation:sh .45s 2}
+@keyframes sh{0%,100%{transform:rotate(0)}25%{transform:rotate(-8deg)}75%{transform:rotate(8deg)}}
+.card .new{margin-top:12px;font-size:12px;font-weight:700;color:var(--a)}
+.card h3{margin:2px 0 2px;font-size:19px;font-weight:900}
+.card p{margin:0 0 14px;font-size:13px;color:var(--g)}
+.card button{width:100%;height:48px;border:0;border-radius:24px;background:var(--k);color:#fff;font-weight:700}
+.toast{position:absolute;left:50%;bottom:88px;transform:translate(-50%,8px);background:var(--k);color:#fff;font-size:13px;padding:8px 14px;border-radius:16px;opacity:0;transition:.2s;pointer-events:none;white-space:nowrap;z-index:11}
+.toast.on{opacity:1;transform:translate(-50%,0)}
+.test{width:320px;background:var(--card);border:1px solid var(--line);border-radius:20px;padding:18px 18px 14px}
+.test h2{font-size:18px;margin:0;font-weight:900}
+.test p{font-size:13px;color:var(--soft);margin:2px 0 8px}
+.test a{color:inherit}
+body:not(.dev-on) .dev{display:none}
+.tr{display:grid;grid-template-columns:2.8em minmax(0,1fr) 4.8em;gap:10px;align-items:center}
+.tr label{font-weight:500;font-size:15px}
+.tr output{text-align:right;font-weight:700;white-space:nowrap;font-size:15px}
+input[type=range]{width:100%;height:44px;accent-color:#6e56cf;margin:0}
+.chk{display:flex;gap:10px;align-items:center;min-height:44px;font-size:15px}
+.chk input{width:18px;height:18px;accent-color:#6e56cf}
+.pre{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.pb{font-size:13px;min-height:40px;padding:0 12px;border:1px solid var(--line);background:var(--bg);border-radius:20px}
+.birth{position:absolute;inset:0;z-index:20;background:#f6f6f8;display:flex;flex-direction:column;padding:26px 22px 22px;transition:opacity .3s}
+.birth[hidden],.birth [hidden]{display:none!important}
+.birth .kick{font-size:12px;font-weight:700;color:var(--a)}
+.birth h2{margin:4px 0 6px;font-size:26px;line-height:1.2;font-weight:900;letter-spacing:-.02em}
+.birth>p{margin:0;color:var(--g);font-size:14px}
+.bstage{flex:1;display:grid;place-items:center;position:relative;min-height:0}
+.ball{width:150px;height:150px;border-radius:50%;background:repeating-linear-gradient(35deg,#2bb673 0 10px,#25a565 10px 13px,#6e56cf 13px 18px,#2bb673 18px 30px);box-shadow:inset -14px -14px 0 rgba(0,0,0,.12)}
+.ball.spin{animation:spin .9s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.reads{width:100%;background:#fff;border-radius:20px;padding:6px 16px}
+.rd{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 10px;padding:9px 0;align-items:center;font-size:13px}
+.rd+.rd{border-top:1px solid var(--l)}
+.rd b{font-size:14px}
+.rd .ln{grid-column:1/-1;height:5px;border-radius:3px;background:var(--l);overflow:hidden}
+.rd .ln i{display:block;height:100%;width:0;background:var(--k);transition:width .7s}
+.born{position:absolute;inset:0;display:grid;grid-template-rows:minmax(0,1fr) auto;gap:10px}
+.born .pic{position:relative;border-radius:26px;background:var(--t,#eee);overflow:hidden}
+.born .pic img{position:absolute;left:50%;bottom:6%;max-height:86%;max-width:90%;transform:translateX(-50%) scale(.6);opacity:0;transition:transform .5s cubic-bezier(.3,1.5,.5,1),opacity .3s}
+.born.on .pic img{transform:translateX(-50%) scale(1);opacity:1}
+.traits{display:grid;gap:8px}
+.tr2{background:#fff;border-radius:16px;padding:10px 12px;display:grid;grid-template-columns:30px minmax(0,1fr);gap:10px;align-items:center}
+.tr2 i{width:30px;height:30px;border-radius:50%;display:block;font-style:normal}
+.tr2 b{display:block;font-size:14px}
+.tr2 small{display:block;font-size:12px;color:var(--g);line-height:1.4}
+.bbtn{margin-top:14px;width:100%;height:54px;border:0;border-radius:27px;background:var(--k);color:#fff;font-weight:700;font-size:16px}
+.bbtn.v{background:var(--a)}
+.per{display:grid;gap:6px;margin-top:8px}
+.per button{text-align:left;font-size:13px;min-height:40px;padding:6px 12px;border:1px solid var(--line);background:var(--bg);border-radius:12px}
+.per button[aria-pressed=true]{border-color:#6e56cf;box-shadow:0 0 0 1px #6e56cf}
+.per small{display:block;color:var(--soft);font-size:11px}
+.born{grid-template-rows:minmax(0,1fr) auto}
+.tg{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+.tg .tr2{padding:8px 10px;grid-template-columns:12px minmax(0,1fr);gap:8px;border-radius:14px}
+.tg .tr2 i{width:12px;height:12px}
+.tg .tr2 b{font-size:13px}.tg .tr2 small{font-size:11px}
+.its{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.its span{display:flex;align-items:center;gap:4px;background:#fff;border-radius:14px;padding:3px 10px 3px 3px;font-size:12px;font-weight:700}
+.its img{width:24px;height:24px;border-radius:50%;object-fit:cover}
+.qf{width:100%;max-height:100%;overflow:auto;display:grid;gap:10px;align-self:stretch;padding:4px 0}
+.qf fieldset{border:0;margin:0;padding:12px 14px;background:#fff;border-radius:18px}
+.qf legend{float:left;width:100%;font-size:14px;font-weight:700;margin-bottom:8px;padding:0}
+.qf legend b{display:inline-grid;place-items:center;width:20px;height:20px;border-radius:50%;background:var(--k);color:#fff;font-size:11px;margin-right:6px;vertical-align:1px}
+.qf .hint{clear:both;margin:-4px 0 8px;font-size:12px;color:var(--g)}
+.chips{clear:both;display:flex;flex-wrap:wrap;gap:6px}
+.chips button{min-height:38px;padding:0 12px;border-radius:19px;border:1px solid #e2e2ea;background:#f6f6f8;font-size:13px;font-weight:500}
+.chips button[aria-pressed=true]{background:var(--k);color:#fff;border-color:var(--k)}
+.rg{clear:both;display:flex;align-items:center;gap:10px}
+.rg input[type=range]{flex:1;height:36px;accent-color:#6e56cf}
+.rg output{font-weight:700;white-space:nowrap;min-width:4.2em;text-align:right}
+.rg input[type=number]{width:7em;height:40px;border:1px solid #e2e2ea;border-radius:12px;padding:0 12px;font:700 16px "Noto Sans KR",sans-serif;background:#f6f6f8}
+.bb{display:grid;gap:4px;margin-top:12px}
+.bb .bbtn{margin-top:0}
+.bbtn:disabled{background:#c9c9d3;cursor:default}
+.bsub{border:0;background:none;color:var(--g);font-size:14px;min-height:40px}
+.share{position:absolute;inset:0;display:grid;grid-template-rows:minmax(0,1fr) auto;gap:10px;background:var(--t);border-radius:26px;padding:10px}
+.share .pic{background:transparent;border-radius:18px}
+.share .wm{position:absolute;left:12px;bottom:10px;font-size:11px;font-weight:700;color:var(--c);opacity:.8}
+.born .pic{background:transparent}
+.tg .tr2{grid-template-columns:minmax(0,1fr);background:rgba(255,255,255,.82)}
+.tg .tr2 small{display:block;font-size:11px;color:var(--g)}
+.tg .tr2 b{font-size:15px;display:block;line-height:1.25}
+.tg .tr2 em{display:block;font-style:normal;font-size:11px;color:var(--g);line-height:1.35}
+.its span{background:rgba(255,255,255,.82)}
+
+.ab[hidden]{display:none}
+.ab{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
+.ab button,.sbtn{height:46px;border-radius:23px;border:1.5px solid var(--k);background:#fff;font-weight:700;font-size:14px;color:var(--k)}
+#cmp,#imod{z-index:40}
+.cmpc{width:92%;max-height:92%;overflow:auto;background:#fff;border-radius:26px;padding:16px;text-align:center}
+.cmpc h3{margin:2px 0 4px;font-size:19px}.cmpc .sub{font-size:13px;color:var(--g);margin:0 0 10px}
+.duo{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.duo .mc{border-radius:18px;padding:8px 6px 10px;background:var(--t,#eee)}
+.duo .mc .im{height:150px;display:flex;align-items:flex-end;justify-content:center}
+.duo .mc img{max-height:100%;max-width:100%}
+.duo .mc b{display:block;font-size:14px;margin-top:4px}.duo .mc small{display:block;font-size:11px;color:var(--g);line-height:1.4}
+.duo .empty{display:grid;place-items:center;border:2px dashed #d4d4dc;background:#fafafb;font-size:13px;color:var(--g)}
+.score{margin:12px 0 4px;font-size:32px;font-weight:900;color:var(--a)}.score small{font-size:13px;color:var(--g);display:block;font-weight:600}
+.cl{list-style:none;padding:0;margin:8px 0;text-align:left;font-size:13px;line-height:1.5}.cl li{background:#f4f4f7;border-radius:12px;padding:8px 10px;margin-bottom:6px}
+.code{display:flex;gap:6px;margin-top:10px}.code input{flex:1;min-width:0;height:44px;border:1.5px solid #d4d4dc;border-radius:22px;padding:0 14px;font-size:15px;text-transform:uppercase}
+.code button{height:44px;padding:0 16px;border-radius:22px;border:0;background:var(--k);color:#fff;font-weight:700}
+.mycode{font-size:13px;color:var(--g);margin-top:10px}.mycode b{color:var(--k);letter-spacing:.04em}
+.imgc{width:88%;max-height:92%;overflow:auto;background:#fff;border-radius:26px;padding:14px;text-align:center}.imgc img{width:100%;border-radius:16px;display:block}.imgc p{font-size:13px;color:var(--g);margin:8px 0}
+.xbtn{border:0;background:none;color:var(--g);font-size:14px;min-height:40px;margin-top:4px}
+
+.stl{display:inline-flex;border:1.5px solid var(--k,#111);border-radius:16px;overflow:hidden;margin:0 0 10px}
+.stl button{border:0;background:#fff;padding:6px 12px;font-size:12px;font-weight:700}.stl button[aria-pressed=true]{background:#111;color:#fff}
+@media(prefers-reduced-motion:reduce){.ball.spin{animation:none}.hero,.spr img,.lvl .xp i,.q .ln i,.mod,.toast,.stage img,.stage svg{transition:none}.shake svg{animation:none}}
+@media(max-width:820px){.wrap{flex-direction:column;align-items:center;padding:8px}.test{width:min(420px,100%)}.ph{height:calc(100svh - 16px)}}
+@media(max-width:400px){.hd h1{font-size:20px;white-space:nowrap}.hd h1 small{white-space:nowrap}.hd .chip{padding-left:8px;padding-right:8px}}
+@media(max-height:760px){.ph{min-height:0}.home{overflow-y:auto;grid-template-rows:auto auto auto}.hero{min-height:0;height:300px}}
+.paybtn{display:block;width:100%;margin-top:10px;padding:12px;border:1.5px dashed #b9b2d8;border-radius:14px;background:transparent;color:#5b4bb0;font:700 14px/1.2 inherit;cursor:pointer}.paybtn i{font-style:normal;opacity:.7;margin-left:6px}body.pixel .paybtn{border-radius:0}
+.shop{padding-top:0}.plant{display:flex;gap:12px;align-items:center;background:#eef7ea;border-radius:18px;padding:12px 14px;margin:10px 0 14px}.plant .pth{width:64px;height:64px;flex:none;border-radius:14px;background:#fff;overflow:hidden;align-self:center}.plant .pth img{display:block;width:64px;height:96px;max-width:none;object-fit:cover;object-position:50% 0}.plant .wt{display:block;margin-top:4px;font-size:11.5px;color:#8a9787}.plant b{display:block;font-size:15px}.plant small{color:#5b6b58;font-size:12.5px}.plant .st4{display:flex;gap:4px;margin-top:6px}.plant .st4 i{width:34px;height:6px;border-radius:3px;background:#d5e6cf;position:relative;margin-bottom:12px}.plant .st4 i em{position:absolute;top:8px;left:0;font-style:normal;font-size:10px;color:#8a9787}.plant .st4 i.on{background:#3f9a4a}
+.gg{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}.gi{background:#fff;border-radius:18px;padding:10px;display:flex;flex-direction:column;align-items:center;text-align:center;box-shadow:0 1px 0 rgba(0,0,0,.04)}.gi img{width:72px;height:72px;object-fit:contain;margin:4px 0}.gi b{font-size:14px}.gi small{font-size:12px;color:#777;min-height:16px}.gi button{margin-top:6px;width:100%;padding:8px 0;border-radius:12px;border:1.5px solid #111;background:#fff;font:700 13px/1 inherit;cursor:pointer}.gi button.on{background:#111;color:#fff}.gi button.buy{background:#ffe08a;border-color:#ffe08a}.gi.rare{background:linear-gradient(160deg,#fff,#eaf6e4)}.gi .tag{font-size:10.5px;font-weight:800;color:#3f9a4a}
+input,textarea,select{color:#1b1b22;-webkit-text-fill-color:#1b1b22;color-scheme:light}input::placeholder{color:#9a9aa6;-webkit-text-fill-color:#9a9aa6}
+.hkb{display:inline-block;margin-left:6px;padding:1px 7px;border-radius:9px;background:#e8f6ea;color:#2f8a46;font-size:11px;font-weight:700;vertical-align:2px}.hknote{margin:0 0 10px;padding:10px 12px;border-radius:12px;background:#fff7e0;color:#7a5a00;font-size:12.5px;line-height:1.5}.hksh{position:absolute;inset:0;z-index:30;display:flex;align-items:flex-end;background:rgba(20,20,30,.45)}.hksh[hidden]{display:none}.hkc{width:100%;background:#fff;border-radius:22px 22px 0 0;padding:20px 20px 18px;animation:hkup .28s ease}@keyframes hkup{from{transform:translateY(40%);opacity:0}}.hkc .hki{width:52px;height:52px;border-radius:14px;background:linear-gradient(135deg,#ff5a78,#ff2d55);display:grid;place-items:center;margin:0 auto 10px;color:#fff;font-size:28px}.hkc.gg .hki{background:linear-gradient(135deg,#4caf50,#1e88e5)}.hkc h3{text-align:center;font-size:17px;margin:0 0 4px}.hkc>p{text-align:center;font-size:13px;color:#6b6b78;margin:0 0 12px}.hkl{list-style:none;margin:0 0 14px;padding:0;border:1px solid #eee;border-radius:14px}.hkl li{display:flex;align-items:center;gap:10px;padding:11px 14px;font-size:14.5px;border-top:1px solid #f0f0f3}.hkl li:first-child{border-top:0}.hkl li span{flex:1}.hkl li i{font-style:normal;width:40px;height:24px;border-radius:12px;background:#34c759;position:relative}.hkl li i::after{content:'';position:absolute;right:2px;top:2px;width:20px;height:20px;border-radius:50%;background:#fff}.hkc .hkok{width:100%;min-height:50px;border:0;border-radius:14px;background:#111;color:#fff;font-size:16px;font-weight:700}.hkc .hkno{width:100%;border:0;background:none;color:#6b6b78;font-size:14px;min-height:40px;margin-top:4px}.bback{display:inline-flex;align-items:center;gap:2px;margin:-10px 0 6px -8px;padding:6px 8px;border:0;background:none;color:#55556a;font-size:14px;font-weight:600;min-height:36px}.bback::before{content:'‹';font-size:24px;line-height:1;margin-top:-3px}
+@media(max-height:760px){.hero{height:auto;min-height:220px}.home{grid-template-rows:minmax(0,1fr) auto auto;overflow:hidden}.qs .q{padding-top:6px;padding-bottom:6px}.cta{height:50px}}
+.test .ab button{background:var(--card);color:var(--ink);border:1.5px solid currentColor}
+</style>
+</head>
+<body>
+<div class="wrap">
+<main class="ph">
+<div class="hd">
+<h1>오늘의 모스<small id="date"></small></h1>
+<div class="chip" title="코인"><svg viewBox="0 0 16 16"><circle cx="8" cy="8" r="7" fill="#f5b70a"/><path d="M8 4.5v7M6.2 6.2h2.6a1.1 1.1 0 0 1 0 2.2H7.2a1.1 1.1 0 0 0 0 2.2h2.6" stroke="#fff" stroke-width="1.2" fill="none"/></svg><span id="coin"></span></div>
+<div class="chip" title="연속 기록"><svg viewBox="0 0 16 16"><path d="M8 1c.8 2.6 4 4 4 7.4a4 4 0 0 1-8 0c0-2 1-2.8 1.6-3.4 0 1.4.7 2 1.6 2 0-2.6-.6-4 .8-6z" fill="#ff7a2f"/></svg><span id="str"></span></div>
+<button type="button" class="chip" id="dm" aria-pressed="false">다이어트</button>
+</div>
+<section class="view" id="v-home">
+<div class="home">
+<div class="hero" id="hero">
+<div class="sh"></div>
+<div class="spr" id="spr" role="img" aria-label="모스">
+<img data-k="normal" src="cl/normal.png" alt=""><img data-k="sleepy" src="cl/sleepy.png" alt=""><img data-k="happy" src="cl/happy.png" alt=""><img data-k="thirsty" src="cl/thirsty.png" alt=""><img data-k="lazy" src="cl/lazy.png" alt=""><img data-k="diet" src="cl/diet.png" alt="">
+</div>
+<div class="bub" id="say" aria-live="polite"></div>
+<span class="st" id="st"></span>
+<div class="lvl"><span id="lv"></span><div class="xp"><i id="xp"></i></div><em id="type"></em></div>
+</div>
+<div class="qs" id="qs"></div>
+<div class="act"><button type="button" class="cta" id="cta"></button></div>
+</div>
+</section>
+<section class="view" id="v-quest" hidden><div class="pad"><h2 id="qh"></h2><p>세 가지를 채우면 오늘의 상자가 열려요.</p><div class="list" id="ql"></div><div class="wk" id="wk"></div></div></section>
+<section class="view" id="v-col" hidden><div class="pad"><h2>도감</h2><p id="colsub"></p><div class="grid" id="grid"></div></div></section>
+<section class="view" id="v-box" hidden><div class="pad"><h2>상점</h2><p>상자를 열어 숨은 모스를 모으고, 연속 기록으로 머리에 식물을 키워요.</p>
+<div class="bx"><svg viewBox="0 0 100 100"><path d="M15 35l35-15 35 15v40L50 92 15 75z" fill="#ece8fb"/><path d="M15 35l35 15v42L15 75z" fill="#d9d1f7"/><path d="M15 35l35-15 35 15v40L50 92 15 75zM15 35l35 15 35-15M50 50v42" stroke="#6e56cf" stroke-width="3" fill="none" stroke-linejoin="round"/></svg></div>
+<button type="button" class="cta go" id="buy">상자 열기 <i>100 코인</i></button>
+<button type="button" class="paybtn" id="pay">코인 300개 바로 받기 <i>₩1,200</i></button>
+<div class="odds"><div><span>일반 6종</span><b>각 14%</b></div><div><span>레어 (밤샘 마감)</span><b>16%</b></div></div>
+</div>
+<div class="pad shop"><h2>꾸미기</h2><p>연속으로 기록하면 머리카락 끝에서 잎과 꽃이 자라요. 3일, 7일, 14일, 30일마다 한 단계씩 커져요.</p><div class="plant" id="plant"></div><div class="gg" id="gg"></div></div></section>
+<nav class="nav" role="tablist" aria-label="메뉴">
+<button type="button" class="nv" role="tab" aria-selected="true" data-v="home"><svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor"><path d="M3 11 12 3l9 8v10h-6v-6H9v6H3z"/></svg>홈</button>
+<button type="button" class="nv" role="tab" aria-selected="false" data-v="quest"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="5" y="3" width="14" height="18" rx="3"/><path d="M9 8l1.5 1.5L13 7M9 13h6M9 17h4"/></svg>퀘스트<i id="qb"></i></button>
+<button type="button" class="nv" role="tab" aria-selected="false" data-v="col"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="4" y="4" width="7" height="7" rx="2"/><rect x="13" y="4" width="7" height="7" rx="2"/><rect x="4" y="13" width="7" height="7" rx="2"/><rect x="13" y="13" width="7" height="7" rx="2"/></svg>도감</button>
+<button type="button" class="nv" role="tab" aria-selected="false" data-v="box"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M4 8l8-4 8 4v9l-8 4-8-4z"/><path d="M4 8l8 4 8-4M12 12v9"/></svg>상점</button>
+</nav>
+<div class="mod" id="cmp" role="dialog" aria-modal="true" aria-label="친구와 비교"><div class="cmpc"><h3>우리 모스 궁합</h3><p class="sub" id="csub">친구 코드를 넣으면 두 모스를 나란히 비교해요</p><div class="duo" id="duo"></div><div id="cres"></div><div class="code"><input id="cin" placeholder="친구 코드 (예: MOSS-1A2B)" autocomplete="off" aria-label="친구 코드"><button type="button" id="cgo">비교</button></div><p class="mycode">내 코드 <b id="mcode"></b></p><button type="button" class="sbtn" id="cshare" style="width:100%;margin-top:6px">내 코드 친구에게 보내기</button><button type="button" class="xbtn" id="cx">닫기</button></div></div>
+<div class="mod" id="imod" role="dialog" aria-modal="true" aria-label="결과 이미지"><div class="imgc"><img id="iimg" alt="내 모스 결과 카드"><p>이미지를 길게 눌러 저장하거나 아래 버튼을 눌러주세요</p><button type="button" class="bbtn" id="idl" style="margin-top:0">저장 / 공유하기</button><button type="button" class="xbtn" id="ix">닫기</button></div></div>
+<div class="mod" id="mod" role="dialog" aria-modal="true" aria-label="상자 열기">
+<div class="card" id="card">
+<div class="stage" id="stage"><svg viewBox="0 0 100 100"><path d="M15 35l35-15 35 15v40L50 92 15 75z" fill="#fff"/><path d="M15 35l35-15 35 15v40L50 92 15 75zM15 35l35 15 35-15M50 50v42" stroke="#6e56cf" stroke-width="3" fill="none" stroke-linejoin="round"/></svg><img id="mimg" alt=""></div>
+<div class="new" id="mnew"></div>
+<h3 id="mt"></h3><p id="mp"></p>
+<button type="button" id="mok">도감에 넣기</button>
+</div>
+</div>
+<div class="birth" id="birth" role="dialog" aria-label="내 모스 만들기">
+<div id="b1"></div>
+<div class="bstage" id="bs">
+<div class="ball" id="ball"></div>
+<form class="qf" id="qf" hidden onsubmit="return false">
+<fieldset><legend><b>1</b> 어떤 모스로 태어날까요?</legend><div class="chips" data-q="sex"><button type="button" data-v="f">여자 모스</button><button type="button" data-v="m">남자 모스</button></div></fieldset>
+<fieldset><legend><b>2</b> 보통 몇 시에 잠드나요?</legend><div class="chips" data-q="bed"><button type="button" data-v="21.5">10시 전</button><button type="button" data-v="22.5">10~11시</button><button type="button" data-v="23.5">11~12시</button><button type="button" data-v="24.5">12~1시</button><button type="button" data-v="26">1시 이후</button><button type="button" data-v="mess">매일 달라요</button></div></fieldset>
+<fieldset><legend><b>3</b> 하루에 보통 몇 시간 자나요?</legend><div class="rg"><input type="range" id="qs2" min="3" max="10" step="0.5" value="7" aria-label="수면 시간"><output id="qs2v">7시간</output></div></fieldset>
+<fieldset><legend><b>4</b> 하루 평균 걸음 수는요?</legend><p class="hint">건강 앱 › 걸음 › 지난 달 평균을 보고 직접 적어도 돼요</p><div class="rg" style="margin-bottom:8px"><input type="number" id="qst" inputmode="numeric" min="0" max="40000" step="100" placeholder="예: 6,240" aria-label="하루 평균 걸음 수 직접 입력"><span>보</span></div><div class="chips" data-q="st"><button type="button" data-v="2500">3천 미만</button><button type="button" data-v="4000">3~5천</button><button type="button" data-v="6500">5~8천</button><button type="button" data-v="9000">8천~1만</button><button type="button" data-v="11500">1만 이상</button></div></fieldset>
+<fieldset><legend><b>5</b> 주로 어떻게 움직이나요?</legend><div class="chips" data-q="ex"><button type="button" data-v="walk/steady">걷기</button><button type="button" data-v="walk/short">짧게 자주 걷기</button><button type="button" data-v="run/steady">러닝</button><button type="button" data-v="strength/steady">근력 운동</button><button type="button" data-v="strength/hiit">고강도 (크로스핏 등)</button><button type="button" data-v="mix/weekend">주말에 몰아서</button><button type="button" data-v="mix/steady">골고루</button><button type="button" data-v="other/steady">다른 운동 (수영·요가·자전거 등)</button><button type="button" data-v="none/low">거의 안 움직여요</button></div></fieldset>
+<fieldset><legend><b>6</b> 태어난 해는요?</legend><div class="rg"><input type="number" id="qby" inputmode="numeric" min="1930" max="2026" value="1995" aria-label="태어난 해"><span>년</span></div></fieldset>
+</form>
+<div class="reads" id="reads" hidden></div>
+<div class="born" id="born" hidden><div class="share" id="share"><div class="pic" id="bpic"><img id="bimg" alt="새로 태어난 모스"><span class="wm">MOSS · 나의 생활로 태어난 모스</span></div><div class="traits" id="traits"></div></div></div>
+</div>
+<div class="bb"><div class="ab" style="margin:0 0 6px" id="bx" hidden><button type="button" id="bsave">이미지 저장</button><button type="button" id="bcmp">친구랑 비교</button></div><button type="button" class="bbtn" id="bgo">시작하기</button><button type="button" class="bsub" id="bman" hidden>건강 앱 없이 직접 입력할게요</button><button type="button" class="bsub" id="bre" hidden>다시 해보기</button></div>
+<div class="hksh" id="hksh" hidden><div class="hkc" id="hkc"><div class="hki">♥</div><h3 id="hkt">‘모스’가 건강 데이터에 접근하려고 해요</h3><p>지난 30일 기록으로 모스의 생김새가 정해져요. 읽기만 하고 밖으로 보내지 않아요.</p><ul class="hkl"><li><span>수면</span><i></i></li><li><span>걸음 수</span><i></i></li><li><span>운동 기록</span><i></i></li><li><span>생년월일 · 성별</span><i></i></li></ul><button type="button" class="hkok" id="hkok">허용</button><button type="button" class="hkno" id="hkno">허용 안 함</button></div></div>
+</div>
+<div class="toast" id="toast"></div>
+</main>
+<aside class="test">
+<h2>오늘 기록</h2>
+<p>어젯밤 잠, 오늘 걸음, 마신 물을 맞춰 보세요. 모스의 오늘 상태가 바뀌어요.</p>
+<div class="tr"><label for="sl">수면</label><input type="range" id="sl" min="3" max="10" step="0.5" value="7.5"><output id="slv"></output></div>
+<div class="tr"><label for="sp">걸음</label><input type="range" id="sp" min="0" max="16000" step="500" value="6000"><output id="spv"></output></div>
+<div class="tr"><label for="wt">물</label><input type="range" id="wt" min="0" max="10" step="1" value="5"><output id="wtv"></output></div>
+<div class="tr"><label for="sk">연속 기록</label><input type="range" id="sk" min="0" max="30" step="1" value="0"><output id="skv"></output></div>
+<div class="dev"><label class="chk"><input type="checkbox" id="lz"> 최근 3일 거의 안 걸음</label>
+<div class="pre">
+<button type="button" class="pb" data-p="5,6000,4">밤샘 마감</button>
+<button type="button" class="pb" data-p="8.5,8000,6">퀘스트 다 깬 날</button>
+<button type="button" class="pb" data-p="7.5,14000,8">많이 걸은 날</button>
+<button type="button" class="pb" data-p="7,1500,5" data-lazy="1">3일째 집콕</button>
+<button type="button" class="pb" data-p="7,8000,1">물 안 마신 날</button>
+</div>
+<h2 style="margin-top:16px">가상 인물로 빠르게 보기</h2>
+<p>사람마다 다른 모스가 태어나요. 성별 2 × 머리 6 × 체형 7 × 컬러 5 × 나이 8 = 3,360가지.</p>
+<div class="per" id="per"></div>
+</div>
+<div class="ab" style="margin-top:12px"><button type="button" id="hsave">내 카드 저장</button><button type="button" id="hcmp">친구랑 비교</button></div><button type="button" class="pb" id="rebirth" style="margin-top:12px">모스 다시 만들기</button>
+</aside>
+</div>
+<script>
+/* ===== 테스트 집계 설정 =====
+   GA_ID에 구글 애널리틱스 측정 ID(G-로 시작)를 넣으면 셀프 호스팅 버전에서 집계가 켜져요.
+   유입 경로는 링크 끝에 ?src=이름 을 붙여 구분해요. 예) https://내주소/?src=insta */
+const GA_ID='';
+const TRK=(()=>{const K='moss.trk',q=new URLSearchParams(location.search),inClaude=/claude/i.test(location.hostname)||location.protocol==='file:';
+let t={};try{t=JSON.parse(localStorage.getItem(K))||{}}catch(e){}
+const day=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
+if(!t.id){t.id=Math.random().toString(36).slice(2,10)+Date.now().toString(36);t.first=day();t.days=[]}
+if(!t.src)t.src=((q.get('src')||(q.get('f')||/f=/.test(location.hash)?'friend':'direct'))+'').replace(/[^\w-]/g,'').slice(0,24)||'direct';
+const dn=Math.round((new Date(day())-new Date(t.first))/864e5);
+const sv=()=>{try{localStorage.setItem(K,JSON.stringify(t))}catch(e){}};
+const on=!!GA_ID&&/^G-[A-Z0-9]+$/.test(GA_ID)&&!inClaude&&!q.has('dev');
+if(on){window.dataLayer=window.dataLayer||[];window.gtag=function(){dataLayer.push(arguments)};gtag('js',new Date());gtag('config',GA_ID,{client_id:t.id,user_properties:{moss_src:t.src}});const g=document.createElement('script');g.async=true;g.src='https://www.googletagmanager.com/gtag/js?id='+GA_ID;document.head.appendChild(g)}
+const send=(name,p={})=>{const prm=Object.assign({src:t.src,day_n:dn},p);if(on)try{gtag('event',name,prm)}catch(e){}else if(q.has('dev'))console.log('[track]',name,prm)};
+const fn=(name,p)=>{t.ev=t.ev||{};t.ev[name]=(t.ev[name]||0)+1;sv();send(name,p)};
+const once=(name,p)=>{t.once=t.once||{};if(t.once[name])return;t.once[name]=1;fn(name,p)};
+const today=day();if(!t.days.includes(today)){t.days.push(today);sv();send('moss_visit',{visit_n:t.days.length});if(dn>=1)send('moss_return',{days_since_first:dn})}
+return Object.assign(fn,{once,info:()=>({...t,day_n:dn,ga:on})})})();
+</script>
+<script>
+{
+const $=id=>document.getElementById(id);
+const ED={normal:['멀쩡한 날','No.01','오늘 컨디션 괜찮은데? 퀘스트 깨러 가자!','#e6f5dc','컨디션 좋음'],sleepy:['좀비 출근','No.02','하아암… 눈 뜨고 자는 중이야.','#e9e5fb','졸림'],happy:['광란의 산책','No.03','다리가 멈추질 않아! 오늘 최고야!','#fff1c4','신남'],thirsty:['사막화','No.04','물… 물 좀… 털실이 바스라져.','#efe9df','목마름'],lazy:['소파 인간','No.05','며칠째 바닥이랑 한 몸이야. 배 봐… 같이 걷자.','#ffe2dc','집콕 중'],diet:['헬스장 각성','No.06','오늘 퀘스트 다 깨고 만다!','#ffe5ef','운동 중']};
+const KEYS=Object.keys(ED);
+const past=[{s:6,st:5200,w:3},{s:7.5,st:9800,w:6},{s:5,st:4100,w:2},{s:7,st:11200,w:7},{s:8,st:7400,w:6},{s:6.5,st:12600,w:5}];
+const dn=['월','화','수','목','금','토','오늘'];
+const ok=d=>[d.s>=7,d.st>=7000,d.w>=6];
+const IC=[['#ece8fb','<path d="M11 2a7 7 0 1 0 5 12A6 6 0 0 1 11 2z" fill="#6e56cf"/>'],['#dcf4e7','<path d="M5 3c2 0 3 2 3 4s-1 3-3 3-2-2-2-3 0-4 2-4zM11 9c2 0 3 2 3 4s-1 3-3 3-2-2-2-3 0-4 2-4z" fill="#2bb673"/>'],['#dff2fb','<path d="M9 2s5 5.5 5 9a5 5 0 0 1-10 0c0-3.5 5-9 5-9z" fill="#2fa6dc"/>']];
+const COL=['#6e56cf','#2bb673','#2fa6dc'];
+const PER=[
+{id:'early',sex:'f',n:'갓생 아침형 (29세)',d:'22:30 취침 · 7.6시간 · 11,200보 · 러닝 주 3회',bed:22.5,sd:.5,s:7.6,st:11200,w:7,by:1997,ex:'run',pat:'steady',watch:true},
+{id:'night',sex:'m',n:'야행성 크리에이터 (34세)',d:'02:00 취침 · 6.4시간 · 4,100보 · 운동 없음',bed:26,sd:.7,s:6.4,st:4100,w:4,by:1992,ex:'none',pat:'low',watch:false},
+{id:'mess',sex:'m',n:'주말 몰아치기 (41세)',d:'취침 시간 매일 다름 · 평일 3천 보, 주말 2만 보',bed:24.5,sd:2.1,s:6.8,st:8100,w:5,by:1985,ex:'mix',pat:'weekend',watch:true},
+{id:'deep',sex:'f',n:'꿀잠 헬스러 (27세)',d:'23:30 취침 · 8.2시간 · 7,000보 · 근력 주 4회',bed:23.5,sd:.4,s:8.2,st:7000,w:6,by:1999,ex:'strength',pat:'steady',watch:true},
+{id:'tired',sex:'m',n:'수면 부족 직장인 (38세)',d:'00:30 취침 · 5.3시간 · 짧게 자주 걷기',bed:24.5,sd:.8,s:5.3,st:6200,w:3,by:1988,ex:'walk',pat:'short',watch:false},
+{id:'senior',sex:'f',n:'새벽 산책 어르신 (67세)',d:'21:30 취침 · 7.2시간 · 9,500보 · 걷기 위주',bed:21.5,sd:.5,s:7.2,st:9500,w:6,by:1959,ex:'walk',pat:'steady',watch:false},
+{id:'hiit',sex:'m',n:'크로스핏 매니아 (32세)',d:'00:00 취침 · 6.9시간 · 고강도 운동 주 5회',bed:24,sd:.6,s:6.9,st:8800,w:8,by:1994,ex:'strength',pat:'hiit',watch:true}];
+const PAL={moss:['이끼 초록','#e6f5dc','#2bb673',null],dawn:['새벽 남색','#e3e6fb','#3b47c4',[232,1,.85,192,322]],sunrise:['햇살 주황','#fff0dc','#f08a24',[36,1,1.18,345,52]],mixed:['무지개 믹스','#fbe3f4','#c43aa8',[305,.9,.95,172,52]],ash:['잿빛 라벤더','#ecebf3','#7c7a9a',[262,.35,.85,155,55]]};
+const HAIR={buzz:'버즈컷',braid:'긴 땋은 머리',bob:'단발',pony:'하이 포니테일',buns:'양쪽 번',afro:'곱슬 아프로',mohawk:'모히칸'};
+const BODY={noodle:'국수 젓가락',shorty:'땅딸막',ball:'오뚝이 달걀',hulk:'헬스 역삼각',legs:'롱다리 플라밍고',belly:'배불뚝이',slim:'기본형 날씬이'};
+const ITEM={watch:'스마트워치',sleepmask:'수면 안대',sneakers:'운동화',headphones:'헤드폰',sweatband:'헤어밴드',yogamat:'요가매트'};
+let sex='f',pal='moss',hair='braid',body='shorty',ageLv=0,yLv=0,items=[],per=PER[3],LOOK={},BORN='';
+const hh=b=>{const x=((b%24)+24)%24,h=Math.floor(x),m=Math.round((x-h)*60);return `${String(h).padStart(2,'0')}:${String(m).padStart(2,'0')}`};
+const genes=p=>{let c,cw,h,hw,b,bw;
+if(p.s<5.8){c='ash';cw=`평균 수면 ${p.s}시간, 밤샘 마감 중이라 잿빛이 돌아요`}else if(p.sd>1.5){c='mixed';cw='잠드는 시간이 매일 달라 여러 색이 섞였어요'}else if(p.bed>=25){c='dawn';cw=`보통 ${hh(p.bed)}에 자는 밤형`}else if(p.bed<=23){c='sunrise';cw=`${hh(p.bed)} 전에 자는 아침형`}else{c='moss';cw=`${p.s}시간씩 푹 자요`}
+if(p.st<5000){h=p.sex==='m'?'buzz':'braid';hw=p.sex==='m'?`하루 ${p.st.toLocaleString()}보, 밖에 안 나가서 머리를 밀어버렸어요`:`하루 ${p.st.toLocaleString()}보, 머리가 바닥까지 자랐어요`}else if(p.pat==='weekend'){h='afro';hw='주말에 몰아서 움직여요'}else if(p.pat==='hiit'){h='mohawk';hw='고강도 운동을 즐겨요'}else if(p.ex==='run'){h='pony';hw='러닝할 때 묶는 머리'}else if(p.pat==='short'){h='buns';hw='짧게 자주 걸어요'}else{h='bob';hw='꾸준히 움직여요'}
+if(p.ex==='strength'){b='hulk';bw='근력 운동으로 상체가 폭발했어요'}else if(p.ex==='run'){b='legs';bw='달리다 보니 다리만 길어졌어요'}else if(p.ex==='walk'&&p.pat==='short'&&p.st<5000){b='shorty';bw='짧게 조금씩만 걸어서 다부지고 땅딸막해요'}else if(p.ex==='walk'&&p.pat==='short'){b='slim';bw='짧게라도 자주 걸어서 균형 잡힌 기본 체형이에요'}else if(p.ex==='walk'){b='noodle';bw='걷고 또 걸어서 국수처럼 길쭉해요'}else if(p.ex==='none'&&p.st<2500){b='ball';bw='사흘째 방콕 중, 달걀처럼 동글동글해요'}else if(p.ex==='none'){b='belly';bw='운동은 안 하지만 조금은 걸어서, 배가 먼저 나와요'}else if(p.pat==='weekend'){b='belly';bw='평일엔 쉬고 주말에 몰아서, 배가 먼저 나와요'}else{b='slim';bw='이것저것 골고루 해서 균형 잡힌 기본 체형이에요'}
+const age=YR-p.by,al=age>=60?4:age>=50?3:age>=40?2:age>=30?1:0,yl=age<7?3:age<13?2:age<20?1:0;
+const it=[];if(p.watch)it.push('watch');if(p.s>=7.5&&p.sd<1)it.push('sleepmask');if(p.st>=9500)it.push('sneakers');if(p.ex==='run')it.push('headphones');if(p.ex==='strength')it.push('sweatband');if(p.pat==='hiit')it.push('yogamat');
+return {c,cw,h,hw,b,bw,age,al,yl,it}};
+const rgb2hsv=(r,g,b)=>{r/=255;g/=255;b/=255;const mx=Math.max(r,g,b),mn=Math.min(r,g,b),d=mx-mn;let h=0;if(d){h=mx===r?((g-b)/d)%6:mx===g?(b-r)/d+2:(r-g)/d+4;h*=60;if(h<0)h+=360}return [h,mx?d/mx:0,mx]};
+const hsv2rgb=(h,s,v)=>{const c=v*s,x=c*(1-Math.abs((h/60)%2-1)),m=v-c;let r,g,b;[r,g,b]=h<60?[c,x,0]:h<120?[x,c,0]:h<180?[0,c,x]:h<240?[0,x,c]:h<300?[x,0,c]:[c,0,x];return [(r+m)*255,(g+m)*255,(b+m)*255]};
+const loadImg=u=>new Promise((ok,no)=>{const i=new Image();i.onload=()=>ok(i);i.onerror=no;i.src=u});
+const YR=new Date().getFullYear();
+const ageName=a=>a<7?'아기':a<13?'어린이':a<20?'10대':Math.floor(a/10)*10+'대';
+const paci=(cv,hx)=>{const W=cv.width,H=cv.height,x=cv.getContext('2d'),D=x.getImageData(0,0,W,Math.floor(H*.75)).data,C=16,cells={},pts=[];
+for(let y=0;y<Math.floor(H*.75);y++)for(let i=0;i<W;i++){const o=(y*W+i)*4;if(D[o+3]<200)continue;const [h,s,v]=rgb2hsv(D[o],D[o+1],D[o+2]);if((h<21.6||h>334.8)&&s>.45&&v>.1&&v<.66){pts.push([i,y]);const k=((i/C)|0)+','+((y/C)|0);cells[k]=(cells[k]||0)+1}}
+let best=null,bc=0;for(const k in cells){const [cx,cy]=k.split(',').map(Number);if(Math.abs(cx*C+C/2-hx)<W*.26&&cells[k]>bc){bc=cells[k];best=[cx*C+C/2,cy*C+C/2]}}
+if(!best||bc<8)return;const near=pts.filter(p=>Math.abs(p[0]-best[0])<W*.16&&Math.abs(p[1]-best[1])<W*.1),xs=near.map(p=>p[0]).sort((a,b)=>a-b),ys=near.map(p=>p[1]).sort((a,b)=>a-b),q=(a,f)=>a[Math.floor(f*(a.length-1))];
+const x0=q(xs,.05),x1=q(xs,.95),y0=q(ys,.05),y1=q(ys,.95),cx=(x0+x1)/2,cy=(y0+y1)/2,w=Math.max(x1-x0,W*.1)*1.2,h=w*.62,lw=Math.max(2,W*.011);
+x.lineWidth=lw;x.strokeStyle='#111';x.fillStyle='#ffb8cc';x.beginPath();x.ellipse(cx,cy,w/2,h/2,0,0,7);x.fill();x.stroke();
+const r=w*.27,ry=cy+h*.28;x.lineWidth=lw*3.2;x.beginPath();x.arc(cx,ry,r,0,7);x.stroke();x.lineWidth=lw*1.8;x.strokeStyle='#ffd34d';x.beginPath();x.arc(cx,ry,r,0,7);x.stroke();
+x.lineWidth=lw;x.strokeStyle='#111';x.fillStyle='#ff8fb0';x.beginPath();x.arc(cx,cy,w*.13,0,7);x.fill();x.stroke()};
+const young=(src,yl)=>{const W=src.width,H=src.height,x=src.getContext('2d'),d=x.getImageData(0,0,W,Math.min(H,24)).data;let sx=0,n=0;for(let y=0;y<Math.min(H,24)&&n<40;y++)for(let i=0;i<W;i++)if(d[(y*W+i)*4+3]>40){sx+=i;n++}const hx=n?sx/n:W/2;
+if(yl===3)paci(src,hx);const sc=[1,.93,.84,.74][yl],L=[0,.12,.17,.21][yl]*Math.max(W,H*.75),pad=L*1.15,cw=Math.round(W/sc),ch=Math.round((H+pad)/sc),cv=document.createElement('canvas');cv.width=cw;cv.height=ch;const c=cv.getContext('2d');
+const ox=(cw-W)/2,oy=ch-H;c.drawImage(src,ox,oy);
+const bx=ox+hx,by=oy+6;c.lineJoin='round';c.lineCap='round';c.lineWidth=Math.max(3,W*.012);c.strokeStyle='#111';
+c.beginPath();c.moveTo(bx,by);c.quadraticCurveTo(bx-L*.08,by-L*.45,bx,by-L*.62);c.stroke();
+const leaf=(dir,s)=>{const tx=bx,ty=by-L*.6;c.beginPath();c.moveTo(tx,ty);c.bezierCurveTo(tx+dir*L*.25*s,ty-L*.42*s,tx+dir*L*.78*s,ty-L*.36*s,tx+dir*L*.82*s,ty-L*.06*s);c.bezierCurveTo(tx+dir*L*.55*s,ty+L*.12*s,tx+dir*L*.18*s,ty+L*.06*s,tx,ty);c.closePath();c.fillStyle=dir<0?'#7ed957':'#5cc23a';c.fill();c.stroke();c.beginPath();c.moveTo(tx+dir*L*.08*s,ty-L*.02*s);c.quadraticCurveTo(tx+dir*L*.4*s,ty-L*.18*s,tx+dir*L*.62*s,ty-L*.1*s);c.lineWidth=Math.max(2,W*.007);c.stroke();c.lineWidth=Math.max(3,W*.012)};
+leaf(-1,1);if(yl>=2)leaf(1,yl===3?.85:.7);
+return cv.toDataURL()};
+const IMC={};const getImg=u=>IMC[u]||(IMC[u]=loadImg(u));
+const cellCanvas=(im,i)=>{const c=i<7,cw=c?460:280,ch=c?520:364,sx=c?i*460:(i-7)*280,sy=c?0:520,t=document.createElement('canvas');t.width=cw;t.height=ch;const tx=t.getContext('2d');tx.drawImage(im,sx,sy,cw,ch,0,0,cw,ch);let d;try{d=tx.getImageData(0,0,cw,ch).data}catch(e){return t}let x0=cw,y0=ch,x1=0,y1=0;for(let y=0;y<ch;y++)for(let x=0;x<cw;x++)if(d[(y*cw+x)*4+3]>10){if(x<x0)x0=x;if(x>x1)x1=x;if(y<y0)y0=y;if(y>y1)y1=y}if(x1<x0)return t;const o=document.createElement('canvas');o.width=x1-x0+1;o.height=y1-y0+1;o.getContext('2d').drawImage(t,-x0,-y0);return o};
+const recolor=async(url,pk,al,yl=0)=>{const [u,ci]=url.split('#'),im0=await getImg(u),im=ci!==undefined?cellCanvas(im0,+ci):im0,cv=document.createElement('canvas');cv.width=im.naturalWidth||im.width;cv.height=im.naturalHeight||im.height;const x=cv.getContext('2d');x.drawImage(im,0,0);let D;try{D=x.getImageData(0,0,cv.width,cv.height)}catch(e){return url}const a=D.data,W=cv.width,P=PAL[pk][3],fr=[0,.16,.32,.55,.85][al];
+for(let i=0;i<a.length;i+=4){if(a[i+3]<10)continue;const [h,s,v]=rgb2hsv(a[i],a[i+1],a[i+2]);let t=null;if(v>.12&&h>=105&&h<=165&&s>=.55)t=1;else if(h>=270&&h<=320&&s>=.3)t=2;else if(h>=44&&h<=64&&s>=.75&&v>.8)t=3;if(!t)continue;
+const px=(i/4)%W,py=Math.floor(i/4/W);if(fr){const sx=Math.floor((px+py*.35)/5),n=Math.sin(sx*12.9898+Math.floor(py/90)*78.233)*43758.5453;if(n-Math.floor(n)<fr){const vv=Math.min(1,.42+.62*v);a[i]=vv*232;a[i+1]=vv*232;a[i+2]=vv*238;continue}}
+if(!P)continue;let nh=h,ns=s,nv=v;if(t===1){nh=(P[0]+(h-138)*.45+360)%360;ns=Math.min(1,s*P[1]);nv=Math.min(1,v*P[2])}else if(t===2){nh=P[3];ns=pk==='ash'?s*.45:Math.min(1,s*1.2)}else{nh=P[4];ns=pk==='ash'?s*.4:s*.9}const [r,g,b]=hsv2rgb(nh,ns,nv);a[i]=r;a[i+1]=g;a[i+2]=b}
+x.putImageData(D,0,0);return yl?young(cv,yl):cv.toDataURL()};
+const src=k=>LOOK[k]||`cl/${k==='rare'?'sleepy':k}.png`;
+
+let PIXEL=false;
+const pixelate=async(url,ref)=>{const im=await loadImg(url),k=100/ref,w=Math.max(8,Math.round(im.width*k)),h=Math.max(8,Math.round(im.height*k)),c=document.createElement('canvas');c.width=w;c.height=h;const x=c.getContext('2d');x.imageSmoothingEnabled=true;x.imageSmoothingQuality='high';x.drawImage(im,0,0,w,h);let D;try{D=x.getImageData(0,0,w,h)}catch(e){return url}const a=D.data;for(let i=0;i<a.length;i+=4){a[i+3]=a[i+3]>110?255:0;if(a[i+3]){for(let j=0;j<3;j++)a[i+j]=Math.round(a[i+j]/17)*17}}x.putImageData(D,0,0);const S=4,o=document.createElement('canvas');o.width=w*S;o.height=h*S;const ox=o.getContext('2d');ox.imageSmoothingEnabled=false;ox.drawImage(c,0,0,w*S,h*S);return o.toDataURL()};
+const PX=(url,ref)=>PIXEL?pixelate(url,ref):url;
+
+const GEAR={hoodie:['이끼 후디','outfit',600]};
+const PLANT=[[3,'sprout','새싹',0,'새싹이'],[7,'clover','네잎클로버',1,'네잎클로버가'],[14,'flower','꽃봉오리',2,'꽃봉오리가'],[30,'crown','꽃 화관',3,'꽃 화관이']];
+let gear=new Set(),eq={},streak=0,RAW={};
+const plantOf=n=>{let p=null;for(const x of PLANT)if(n>=x[0])p=x;return p};
+const opaque=(cv)=>{const x=cv.getContext('2d');return x.getImageData(0,0,cv.width,cv.height)};
+const headAnchor=(D,W,H)=>{const a=D.data;let y0=-1;for(let y=0;y<H&&y0<0;y++)for(let i=0;i<W;i+=2)if(a[(y*W+i)*4+3]>40){y0=y;break}if(y0<0)return null;
+const yb=Math.min(H-1,y0+Math.round(H*.09));let best=[0,0],cur=-1;for(let i=0;i<W;i++){const o=a[(yb*W+i)*4+3]>40;if(o&&cur<0)cur=i;if((!o||i===W-1)&&cur>=0){const e=o?i:i-1;if(e-cur>best[1]-best[0])best=[cur,e];cur=-1}}
+const w=Math.max(best[1]-best[0],W*.18),cx=(best[0]+best[1])/2;const sk=(p)=>{const r=a[p],g=a[p+1],b=a[p+2];return a[p+3]>100&&((g>190&&r>150&&r<235&&b>110&&b<185&&g-b>35)||(r>235&&g>228&&b>205))};let F=-1;const hw=Math.max(6,w*.22);for(let y=y0+4;y<Math.min(H,y0+H*.6)&&F<0;y++){let n=0,t=0;for(let i=Math.max(0,cx-hw|0);i<Math.min(W,cx+hw);i+=2){t++;if(sk((y*W+i)*4))n++}if(t&&n/t>.3)F=y}if(F<0)F=y0+w*.45;let L=cx|0,Rr=cx|0;const yy=Math.max(y0,F-2|0);while(L>0&&a[(yy*W+L-1)*4+3]>40)L--;while(Rr<W-1&&a[(yy*W+Rr+1)*4+3]>40)Rr++;const fw=Math.min(Math.max(Rr-L,w*.7),w*1.3);return {x:cx,y:y0,w,F,fw}};
+const canAnchor=(D,W,H)=>{const a=D.data,s=4,w=Math.ceil(W/s),h=Math.ceil(H/s),m=new Uint8Array(w*h);for(let y=0;y<h;y++)for(let x=0;x<w;x++){const p=((y*s)*W+x*s)*4;if(a[p+3]>100&&a[p]>170&&a[p+1]<95&&a[p+2]<95)m[y*w+x]=1}
+let best=null,seen=new Uint8Array(w*h);for(let i=0;i<w*h;i++){if(!m[i]||seen[i])continue;const q=[i];seen[i]=1;let n=0,x0=1e9,y0=1e9,x1=0,y1=0;while(q.length){const j=q.pop(),X=j%w,Y=(j/w)|0;n++;if(X<x0)x0=X;if(X>x1)x1=X;if(Y<y0)y0=Y;if(Y>y1)y1=Y;for(const k of [j-1,j+1,j-w,j+w])if(k>=0&&k<w*h&&m[k]&&!seen[k]&&Math.abs((k%w)-X)<=1){seen[k]=1;q.push(k)}}if(!best||n>best.n)best={n,x0,y0,x1,y1}}
+if(!best||best.n<6)return null;return {x:(best.x0+best.x1+1)/2*s,y:(best.y0+best.y1+1)/2*s,h:(best.y1-best.y0+1)*s,w:(best.x1-best.x0+1)*s}};
+const plantSrc=()=>{const p=plantOf(streak),n=`${sex}_${hair}_${body}`;if(mine&&eq.outfit==='hoodie')return `c/${n}.png#2`;return `c/${n}.png#${mine&&p?3+p[3]:0}`};
+const regrow=async()=>{if(!RAW.normal)return;LOOK.normal=await PX(await recolor(plantSrc(),pal,ageLv,yLv),520);document.querySelectorAll('#spr img').forEach(i=>i.src=src(i.dataset.k));renderShop();if(typeof draw==='function')draw()};
+const regear=regrow;
+
+const renderShop=()=>{const el=$('gg');if(!el)return;const p=plantOf(streak),nx=PLANT.find(x=>streak<x[0]);
+$('plant').innerHTML=`<div class="pth"><img src="${mine&&LOOK.normal?LOOK.normal:'gear/sprout.png'}" alt="" style="${p?'':'filter:grayscale(.6);opacity:.75'}"></div><div><b>${p?'머리에서 '+p[4]+' 자라는 중':'아직 싹이 트지 않았어요'}</b><small>${streak}일 연속 기록${nx?` · ${nx[0]-streak}일 더 지키면 ${nx[2]}`:' · 최고 단계 달성!'}</small><div class="st4">${PLANT.map(x=>`<i class="${streak>=x[0]?'on':''}"><em>${x[0]}일</em></i>`).join('')}</div><small class="wt">하루 놓치면 한 단계 시들어요</small></div>`;
+el.innerHTML=Object.entries(GEAR).map(([k,[n,slot,pr]])=>{const own=gear.has(k),on=eq[slot]===k;return `<div class="gi${slot==='outfit'?' rare':''}">${slot==='outfit'?'<span class="tag">레어 의상</span>':''}<img src="${k==='hoodie'?'gear/hoodie.png':'gear/'+k+'.png'}" alt=""><b>${n}</b><small>${own?(on?'착용 중':'보유'):pr+' 코인'}</small><button type="button" data-g="${k}" class="${own?(on?'on':''):'buy'}">${own?(on?'벗기':'착용'):'구매'}</button></div>`}).join('')};
+document.addEventListener('click',async e=>{const b=e.target.closest('[data-g]');if(!b)return;const k=b.dataset.g,[n,slot,pr]=GEAR[k];
+if(!mine){toast('먼저 모스를 만들어 주세요');return}
+if(!gear.has(k)){if(coin<pr){toast('코인이 부족해요');if(typeof TRK==='function')TRK('gear_no_coin',{item:k});return}coin-=pr;gear.add(k);eq[slot]=k;if(typeof TRK==='function')TRK('gear_buy',{item:k});toast(`${n}을(를) 샀어요!`)}
+else{eq[slot]=eq[slot]===k?null:k;if(typeof TRK==='function')TRK('gear_equip',{item:k,on:!!eq[slot]})}
+save();renderShop();if(slot==='outfit')await applyLook();else await regear()});
+const applyLook=async()=>{const ks=['normal','sleepy','happy','thirsty','lazy','diet'];const base=await PX(await recolor(plantSrc(),pal,ageLv,yLv),520);const out=await Promise.all(ks.map(k=>k==='normal'?base:recolor(`c/${sex}_${hair}_${body}.png#${7+['sleepy','happy','thirsty','lazy','diet'].indexOf(k)}`,pal,ageLv,yLv).then(u=>PX(u,364))));ks.forEach((k,i)=>LOOK[k]=out[i]);LOOK.normal=base;LOOK.rare=await PX(await recolor(`c/${sex}_${hair}_${body}.png#1`,pal,ageLv,yLv),520);BORN=per&&per.s<=3.5?LOOK.rare:per&&per.s<5.8?LOOK.sleepy:base;RAW={};['normal','sleepy','happy','thirsty','lazy','diet','rare'].forEach(k=>RAW[k]=LOOK[k]);if(mine)await regear();document.querySelectorAll('#spr img').forEach(i=>i.src=src(i.dataset.k));if(typeof draw==='function')draw()};
+const SAY={
+noodle:{normal:'오늘도 국수처럼 쭉쭉 걸어볼까?',sleepy:'하아암… 몸이 면발처럼 늘어져…',happy:'흐느적흐느적! 오늘 다리가 신났어!',thirsty:'물… 불어야 국수지… 바싹 말랐어.',lazy:'면이 퍼졌어… 바닥에 붙어버렸어.',diet:'젓가락 팔로 아령 드는 중! 버틴다!'},
+slim:{normal:'오늘 컨디션 딱 기본! 이게 제일 좋아.',sleepy:'가벼운 몸인데 눈꺼풀만 천근만근…',happy:'몸이 가벼워! 날아갈 것 같아!',thirsty:'바싹 말라가는 중… 물 좀…',lazy:'오늘은 소파랑 한 몸 할래…',diet:'균형 잡힌 몸, 오늘도 지킨다!'},
+shorty:{normal:'땅딸막해도 컨디션은 최고야!',sleepy:'짧은 다리가 더 무거워… 졸려.',happy:'통통 튀어! 오늘 에너지 꽉 찼어!',thirsty:'물 한 잔이면 다시 단단해질 텐데…',lazy:'오늘은 그냥 굴러다닐래…',diet:'작지만 독하게! 한 세트 더!'},
+ball:{normal:'데굴데굴~ 오늘은 좀 굴러볼까?',sleepy:'동그랗게 말려서 자고 싶어…',happy:'공처럼 튀어 올랐어! 뿅!',thirsty:'바람 빠진 공 같아… 물 줘…',lazy:'굴러가기도 귀찮아. 그냥 여기 있을래.',diet:'굴러서라도 간다! 땀 뻘뻘!'},
+hulk:{normal:'근육 컨디션 좋음. 오늘도 들어볼까?',sleepy:'근육도 잠은 자야 커… 너무 졸려.',happy:'팔 근육이 춤을 춰! 오늘 최고야!',thirsty:'근육이 쪼그라든다… 물, 프로틴 말고 물!',lazy:'근손실 오는 소리가 들려… 그래도 눕고 싶어.',diet:'으랏차! 마지막 한 개!'},
+legs:{normal:'긴 다리로 한 바퀴 돌고 올까?',sleepy:'다리는 긴데 눈꺼풀이 더 무거워…',happy:'다리가 멈추질 않아! 성큼성큼!',thirsty:'다리가 휘청… 물 좀 줄래?',lazy:'긴 다리가 아깝다… 며칠째 접혀 있어.',diet:'플라밍고 자세로 버티는 중!'},
+belly:{normal:'배 든든! 오늘은 좀 움직여볼까?',sleepy:'배 위에 손 얹고 다시 자고 싶어…',happy:'배가 출렁출렁! 기분 최고야!',thirsty:'배는 부른데 목은 말라… 물!',lazy:'며칠째 소파랑 한 몸이야. 배 봐… 같이 걷자.',diet:'배야 들어가라! 하나 둘!'}};
+const SK='moss.v1';let mine=false;const save=()=>{if(!mine)return;try{localStorage.setItem(SK,JSON.stringify({p:per,coin,owned:[...owned],gear:[...gear],eq,claimed,day:new Date().toDateString(),v:[$('sl').value,$('sp').value,$('wt').value]}))}catch(e){}};
+let diet=false,cur='',coin=9999,claimed=false,owned=new Set(['normal','sleepy','happy']),pk='';
+const d0=new Date();$('date').textContent=`${d0.getMonth()+1}월 ${d0.getDate()}일 · ${['일','월','화','수','목','금','토'][d0.getDay()]}요일`;
+const pick=d=>{if($('lz').checked||d.st<2000)return'lazy';if(d.s<6)return'sleepy';if(d.w<3)return'thirsty';if(diet&&yLv<3)return'diet';if(d.st>=12000)return'happy';return'normal'};
+const draw=()=>{
+const d={s:+$('sl').value,st:+$('sp').value,w:+$('wt').value};
+$('slv').textContent=d.s+'시간';$('spv').textContent=d.st.toLocaleString()+'보';$('wtv').textContent=d.w+'잔';
+const k=pick(d),e=ED[k];cur=k;
+{const sp=document.querySelector('#spr img[data-k=sleepy]'),an=k==='sleepy'&&d.s<=3.5&&LOOK.rare;if(sp){const w=an?LOOK.rare:src('sleepy');if(sp.getAttribute('src')!==w)sp.src=w}}
+document.querySelectorAll('#spr img').forEach(i=>i.classList.toggle('on',i.dataset.k===k));
+$('hero').style.setProperty('--t',e[3]);$('st').textContent=e[4];if(k==='sleepy'&&d.s<=3.5)$('st').textContent='밤샘 마감';
+const o=ok(d),n=o.filter(Boolean).length;
+$('say').textContent=n===3&&!claimed&&(k==='normal'||k==='happy'||k==='diet')?'퀘스트 다 깼다! 상자 열어보자!':k==='diet'&&n<3?`${SAY[body].diet} 퀘스트 ${n}/3`:(SAY[body]||{})[k]||e[2];
+const Q=[['7시간 자기',`${d.s}h`,'/ 7h',Math.min(1,d.s/7)],['7,000보 걷기',d.st.toLocaleString(),'/ 7,000',Math.min(1,d.st/7000)],['물 6잔',`${d.w}잔`,'/ 6잔',Math.min(1,d.w/6)]];
+$('qs').innerHTML=Q.map((q,i)=>`<button type="button" class="q${o[i]?' done':''}" data-i="${i}"><span class="ic" style="background:${IC[i][0]}"><svg viewBox="0 0 18 18">${o[i]?'<path d="M4 9.5l3.2 3L14 5.5" stroke="'+COL[i]+'" stroke-width="2.4" fill="none" stroke-linecap="round" stroke-linejoin="round"/>':IC[i][1]}</svg></span><div><b>${q[0]}</b><div class="ln" style="--c:${COL[i]}"><i style="width:${Math.max(3,q[3]*100)}%"></i></div></div><span class="v">${q[1]}<small>${q[2]}</small></span></button>`).join('');
+const cta=$('cta');const ready=n===3&&!claimed;cta.classList.toggle('go',ready);
+cta.innerHTML=ready?'오늘의 상자 열기 <i>+30 코인</i>':claimed?'오늘 상자는 받았어요':k==='lazy'?'같이 산책 가기':k==='sleepy'?'오늘은 일찍 자기':k==='thirsty'?'물 한 잔 마시기':`물 한 잔 기록 · 퀘스트 ${n}/3`;
+const all=past.concat([d]),tot=all.reduce((a,x)=>a+ok(x).filter(Boolean).length,0);
+const aS=all.reduce((a,x)=>a+x.s,0)/7,aT=all.reduce((a,x)=>a+x.st,0)/7;
+$('type').textContent=PAL[pal][0]+' · '+HAIR[hair];void((aT>=9000&&aS>=7?'숲길 산책가':aT>=8500?'밤길 탐험가':aS>=7.5?'포근한 잠꾸러기':aS<6.2?'새벽 올빼미':'느긋한 이끼'));
+$('lv').textContent='Lv.'+(1+Math.floor(tot/4));$('xp').style.width=(tot%4)/4*100+'%';
+let sk=0;for(let i=6;i>=0&&ok(all.at(i)).filter(Boolean).length>=2;i--)sk++;
+{const q=new URLSearchParams(location.search).get('streak');if(q!==null)$('sk').value=q;if($('sk').dataset.t)sk=+$('sk').value;else $('sk').value=sk;$('skv').textContent=sk+'일'}$('str').textContent=sk+'일';if(sk!==streak){streak=sk;if(mine)regear()}renderShop();$('coin').textContent=coin.toLocaleString();
+$('qb').textContent=3-n||'';$('qb').style.display=3-n?'':'none';
+$('qh').textContent=`오늘의 퀘스트 ${n}/3`;
+$('ql').innerHTML=$('qs').innerHTML;
+$('wk').innerHTML=all.map((x,i)=>{const c=ok(x).filter(Boolean).length;return `<div class="${i==6?'t':''}">${dn[i]}<b class="h${c}">${c}</b></div>`}).join('');
+$('colsub').textContent=`${owned.size}/7 모았어요`;save();
+$('grid').innerHTML=KEYS.concat(['rare']).map(x=>{const g=owned.has(x),R=x==='rare',E=R?['밤샘 마감','No.07','','#e9e5fb']:ED[x],img=R?'rare':x;return `<div class="cd${g?'':' lock'}"><div class="im" style="--t:${E[3]}"><img src="${src(img)}" alt=""></div><small>${E[1]}${R?' · 레어':''}</small><b>${g?E[0]:'???'}</b></div>`}).join('');
+};
+let tt;const toast=m=>{const t=$('toast');t.textContent=m;t.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>t.classList.remove('on'),1600)};
+const reveal=(key,title,sub)=>{pk=key;const R=key==='rare';$('mimg').src=src(R?'rare':key);$('stage').style.setProperty('--t',R?'#e9e5fb':ED[key][3]);$('mt').textContent=title;$('mp').textContent=sub;$('mnew').textContent=owned.has(key)?'다시 만났어요':(R?'레어 획득!':'새로 획득!');const c=$('card');c.classList.remove('open');$('stage').classList.add('shake');$('mod').classList.add('on');setTimeout(()=>{$('stage').classList.remove('shake');c.classList.add('open')},900)};
+$('mok').addEventListener('click',()=>{owned.add(pk);$('mod').classList.remove('on');draw()});
+$('cta').addEventListener('click',()=>{const n=$('qs').querySelectorAll('.done').length;
+if(n===3&&!claimed){TRK('quest_done');claimed=true;coin+=30;reveal(cur,`${ED[cur][1]} ${ED[cur][0]}`,'퀘스트 완료 보상 +30 코인');return}
+if(claimed){toast('내일 새 퀘스트가 열려요');return}
+if(cur==='lazy'){$('lz').checked=false;$('sp').value=+$('sp').value+4000}else if(cur==='sleepy'){$('sl').value=7.5}else{$('wt').value=Math.min(10,+$('wt').value+1)}draw()});
+const qclick=e=>{const b=e.target.closest('.q');if(!b)return;const i=+b.dataset.i;if(i===2){$('wt').value=Math.min(10,+$('wt').value+1);draw();toast('물 1잔 기록했어요')}else toast(i===0?'수면은 건강 앱에서 자동으로 들어와요':'걸음은 건강 앱에서 자동으로 들어와요')};
+$('pay').addEventListener('click',()=>{TRK('pay_intent');toast('아직 준비 중이에요. 관심 가져줘서 고마워요!')});
+$('qs').addEventListener('click',qclick);$('ql').addEventListener('click',qclick);
+$('buy').addEventListener('click',()=>{if(coin<100){TRK('box_no_coin');toast('코인이 부족해요');return}TRK('box_open');coin-=100;const r=Math.random(),key=r<.16?'rare':KEYS.at(Math.floor(Math.random()*6));const E=key==='rare'?['밤샘 마감','No.07']:ED[key];reveal(key,`${E[1]} ${E[0]}`,'랜덤박스에서 나왔어요');draw()});
+document.querySelectorAll('.nv').forEach(t=>t.addEventListener('click',()=>{document.querySelectorAll('.nv').forEach(x=>x.setAttribute('aria-selected',x===t));['home','quest','col','box'].forEach(v=>$('v-'+v).hidden=v!==t.dataset.v)}));
+['sl','sp','wt','lz'].forEach(id=>$(id).addEventListener('input',()=>{claimed=false;draw()}));$('sk').addEventListener('input',()=>{$('sk').dataset.t='1';draw()});if(new URLSearchParams(location.search).get('streak')!==null)$('sk').dataset.t='1';
+document.querySelectorAll('[data-p]').forEach(b=>b.addEventListener('click',()=>{const q=b.dataset.p.split(',');$('sl').value=q[0];$('sp').value=q[1];$('wt').value=q[2];$('lz').checked=!!b.dataset.lazy;claimed=false;draw()}));
+$('dm').addEventListener('click',()=>{diet=!diet;$('dm').setAttribute('aria-pressed',diet);toast(diet?'다이어트 모드를 켰어요':'다이어트 모드를 껐어요');draw()});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')$('mod').classList.remove('on')});
+draw();
+const B={step:1},A={};
+const rnd=(a,b)=>a+Math.random()*(b-a);
+const randomPer=()=>{const ex=['walk','run','strength','none','mix'].at(Math.floor(Math.random()*5)),pat=['steady','weekend','short','low','hiit'].at(Math.floor(Math.random()*5));const st=Math.round(rnd(2500,14000)/100)*100,by=Math.floor(rnd(1950,YR));return {id:'rand',sex:Math.random()<.5?'m':'f',n:`랜덤 사람 (${YR-by}세)`,d:'무작위 데이터',bed:+rnd(21.5,27).toFixed(1),sd:+rnd(.3,2.4).toFixed(1),s:+rnd(4.8,8.6).toFixed(1),st,w:Math.floor(rnd(2,9)),by,ex,pat:pat==='low'&&st>=5000?'steady':pat,watch:Math.random()<.5}};
+const renderPer=()=>{$('per').innerHTML=PER.map(p=>`<button type="button" data-id="${p.id}" aria-pressed="${p===per}"><b>${p.n}</b><small>${p.d}</small></button>`).join('')+`<button type="button" data-id="rand"><b>🎲 랜덤 사람 만들기</b><small>누를 때마다 다른 데이터</small></button>`};
+$('per').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;per=b.dataset.id==='rand'?randomPer():PER.find(p=>p.id===b.dataset.id);renderPer();$('birth').hidden=false;reading(per)});
+const show=(...ids)=>{['ball','qf','reads','born'].forEach(i=>$(i).hidden=!ids.includes(i));$('bx').hidden=!ids.includes('born')};
+const head=(k,h,p)=>{$('b1').innerHTML=`${k?`<div class="kick">${k}</div>`:''}<h2>${h}</h2>${p?`<p>${p}</p>`:''}`};
+const startBirth=()=>{B.step=1;$('birth').hidden=false;$('born').classList.remove('on');show('ball');$('ball').classList.remove('spin');head('10초면 돼요','나의 생활로<br>모스가 태어나요','건강 앱의 수면, 걸음, 운동, 나이 기록으로 나만의 생김새가 정해져요.');$('bgo').textContent=HKN+' 연결하고 태어나기';$('bgo').className='bbtn';$('bgo').disabled=false;$('bre').hidden=true;$('bman').hidden=false};
+const ready=()=>{const ok=A.sex&&A.bed&&A.st&&A.ex;$('bgo').disabled=!ok;$('bgo').className='bbtn'+(ok?' v':'');$('bgo').textContent=ok?(B.hk?'이 기록으로 태어나기':'내 모스 만나기'):`${['sex','bed','st','ex'].filter(k=>!A[k]).length}개 더 골라주세요`};
+document.querySelectorAll('#qf .chips').forEach(c=>c.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;c.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b));A[c.dataset.q]=b.dataset.v;if(c.dataset.q==='st')$('qst').value='';ready()}));
+$('qst').addEventListener('input',()=>{const v=parseInt($('qst').value,10);document.querySelectorAll('[data-q=st] button').forEach(x=>x.setAttribute('aria-pressed',false));A.st=v>=0?String(Math.min(40000,v)):'';ready()});
+$('qs2').addEventListener('input',()=>$('qs2v').textContent=$('qs2').value+'시간');
+const fromAnswers=()=>{const mess=A.bed==='mess',[ex,pat]=A.ex.split('/');let by=parseInt($('qby').value,10);if(!(by>=1930&&by<=YR))by=1995;return {id:'me',n:'나',sex:A.sex,bed:mess?24.5:+A.bed,sd:mess?2.2:.6,s:+$('qs2').value,st:+A.st,w:6,by,ex,pat:pat==='low'&&+A.st>=5000?'steady':pat,watch:false}};
+const EXN={walk:'걷기',run:'러닝',strength:'근력',none:'거의 없음',mix:'골고루',other:'다른 운동'};
+const reading=p=>{B.step=3;per=p;head('잠시만요','모스가<br>태어나는 중',null);show('ball');$('ball').classList.add('spin');$('bgo').textContent='털실을 감는 중…';$('bgo').className='bbtn';$('bgo').disabled=true;$('bre').hidden=true;
+const G=genes(p);sex=p.sex||'f';pal=G.c;hair=G.h;body=G.b;ageLv=G.al;yLv=G.yl;items=G.it;const done=applyLook();
+const R=[['잠드는 시간',p.sd>1.5?'매일 달라요':hh(p.bed),Math.min(1,(p.bed-21)/6)],['수면',`${p.s}시간`,p.s/9],['하루 걸음',`${p.st.toLocaleString()}보`,p.st/12000],['운동',EXN[p.ex],p.ex==='none'?.05:.7],['나이',YR-p.by<1?'1세 미만':`${YR-p.by}세`,(YR-p.by)/80]];
+setTimeout(()=>{show('reads');$('reads').innerHTML=R.map(r=>`<div class="rd"><span>${r[0]}</span><b>${r[1]}</b><div class="ln"><i data-w="${Math.max(.06,Math.min(1,r[2]))*100}"></i></div></div>`).join('');requestAnimationFrame(()=>document.querySelectorAll('.rd .ln i').forEach((i,n)=>setTimeout(()=>i.style.width=i.dataset.w+'%',n*200)));setTimeout(async()=>{await done;result(p)},1500)},700)};
+const result=p=>{B.step=4;const G=genes(p);
+head(null,`${PAL[pal][0]} ${HAIR[hair]} 모스`,'이미지로 저장하거나 친구와 궁합을 비교해 보세요');
+show('born');$('share').style.setProperty('--t',PAL[pal][1]);$('share').style.setProperty('--c',PAL[pal][2]);$('bimg').src=BORN;
+const T=[['컬러',PAL[pal][0],G.cw],['머리',HAIR[hair],G.hw],['체형',BODY[body],G.bw],['나이',ageName(G.age),yLv?['','새싹 한 잎이 아직 남아 있어요','머리 위 새싹이 쑥쑥 자라는 중','머리에 새싹이 막 돋은 아기 모스'][yLv]:['털실이 가장 선명해요','흰 털실이 한두 가닥 보여요','흰 털실이 군데군데 섞였어요','털실 절반이 은빛이에요','은빛 털실이 가득해요'][ageLv]]];
+$('traits').innerHTML=`<div class="tg">${T.map(x=>`<div class="tr2"><div><small>${x[0]}</small><b>${x[1]}</b><em>${x[2]}</em></div></div>`).join('')}</div>`+(items.length?`<div class="its">${items.map(k=>`<span><img src="it/${k}.jpg" alt="">${ITEM[k]}</span>`).join('')}</div>`:'');
+requestAnimationFrame(()=>requestAnimationFrame(()=>$('born').classList.add('on')));$('bgo').textContent='이 모스와 시작하기';$('bgo').className='bbtn';$('bgo').disabled=false;$('bre').hidden=false};
+const HKN=/android/i.test(navigator.userAgent)?'헬스 커넥트':'Apple 건강';
+const toQuiz=(hk)=>{B.step=2;B.hk=!!hk;$('bman').hidden=true;
+document.querySelectorAll('#qf .hkb,#qf .hknote').forEach(x=>x.remove());
+if(hk){head(HKN+'에서 불러왔어요','지난 30일<br>나의 기록이에요',null);
+$('qf').insertAdjacentHTML('afterbegin',`<p class="hknote">프로토타입이라 실제 ${HKN} 대신 예시 값을 채워 뒀어요. 내 기록과 다르면 눌러서 고쳐 주세요.</p>`);
+document.querySelectorAll('#qf legend').forEach(l=>l.insertAdjacentHTML('beforeend','<span class="hkb">'+HKN+'</span>'));
+const pick=(q,v)=>{const b=document.querySelector(`#qf [data-q=${q}] [data-v="${v}"]`);if(b)b.click()};
+pick('sex','f');pick('bed','23.5');$('qs2').value=6.5;$('qs2').dispatchEvent(new Event('input'));$('qst').value=6240;$('qst').dispatchEvent(new Event('input'));pick('ex','walk/steady');$('qby').value=1995}
+else head('질문 6개','나에 대해<br>알려주세요',null);
+$('b1').insertAdjacentHTML('afterbegin','<button type="button" class="bback" id="bback">처음으로</button>');$('bback').addEventListener('click',()=>history.state&&history.state.moss==='quiz'?history.back():startBirth());try{if(!(history.state&&history.state.moss==='quiz'))history.pushState({moss:'quiz'},'')}catch(e){}
+show('qf');ready();if(hk)$('bgo').textContent='이 기록으로 태어나기'};
+$('bman').addEventListener('click',()=>{TRK.once('quiz_start',{via:'manual'});toQuiz(false)});
+$('hkok').addEventListener('click',()=>{$('hksh').hidden=true;TRK.once('health_connect',{ok:1});toQuiz(true)});
+$('hkno').addEventListener('click',()=>{$('hksh').hidden=true;TRK.once('health_connect',{ok:0});toast('직접 입력으로 만들 수 있어요');toQuiz(false)});
+window.addEventListener('popstate',()=>{if($('birth').hidden)return;if(!$('hksh').hidden){$('hksh').hidden=true;return}if(B.step===2)startBirth()});
+$('rebirth').addEventListener('click',startBirth);
+$('bre').addEventListener('click',()=>{$('bre').hidden=true;toQuiz(B.hk)});
+$('bgo').addEventListener('click',()=>{
+if(B.step===1){TRK.once('quiz_start',{via:'health'});$('hkc').classList.toggle('gg',HKN==='헬스 커넥트');$('hkt').textContent=`‘모스’가 ${HKN} 데이터에 접근하려고 해요`;$('hksh').hidden=false;return}
+if(B.step===2){reading(fromAnswers());return}
+if(B.step===4){TRK.once('moss_born',{body,hair,age_band:ageName(YR-per.by)});mine=true;regear();$('birth').hidden=true;$('sl').value=per.s;$('sp').value=Math.min(16000,Math.round(per.st/500)*500);owned=new Set(['normal']);draw();toast(`${PAL[pal][0]} ${HAIR[hair]} 모스와 함께 시작해요`);if(friend)setTimeout(openCmp,700)}});
+const DK='moss.dev';let dv=false;try{dv=localStorage.getItem(DK)==='1'}catch(e){}if(new URLSearchParams(location.search).has('dev'))dv=true;document.body.classList.toggle('dev-on',dv);
+{let tc=0,tt0=0;document.addEventListener('click',e=>{if(!e.target.closest('.hd h1,#b1 h2'))return;const t=Date.now();tc=t-tt0<600?tc+1:1;tt0=t;if(tc>=5){tc=0;const on=!document.body.classList.contains('dev-on');document.body.classList.toggle('dev-on',on);try{localStorage.setItem(DK,on?'1':'0')}catch(e){}toast(on?'테스트 모드 켜짐':'테스트 모드 꺼짐')}})}
+const INCLAUDE=/claude/i.test(location.hostname)||location.protocol==='file:';const LINK=INCLAUDE?'https://claude.ai/artifact/QbiKMnLdSm6pWM33eukCcY':location.origin+location.pathname;
+const HK=['braid','bob','pony','buns','afro','mohawk','buzz'],BK=['noodle','shorty','ball','hulk','legs','belly','slim'],PK=['moss','dawn','sunrise','mixed','ash'];
+const tiers=a=>({al:a>=60?4:a>=50?3:a>=40?2:a>=30?1:0,yl:a<7?3:a<13?2:a<20?1:0});
+const myAge=()=>per&&per.by?YR-per.by:30;
+const enc=g=>'MOSS-'+((((((g.sex==='m'?1:0)*7+HK.indexOf(g.hair))*7+BK.indexOf(g.body))*5+PK.indexOf(g.pal))*100+Math.min(99,Math.max(0,g.age))).toString(36).toUpperCase().padStart(4,'0'));
+const dec=c=>{c=String(c||'').toUpperCase().replace(/^MOSS-?/,'').replace(/[^0-9A-Z]/g,'');if(!c)return null;let n=parseInt(c,36);if(!(n>=0)||n>=49000)return null;const age=n%100;n=Math.floor(n/100);const pi=n%5;n=Math.floor(n/5);const bi=n%7;n=Math.floor(n/7);const hi=n%7;n=Math.floor(n/7);return {sex:n?'m':'f',hair:HK[hi],body:BK[bi],pal:PK[pi],age}};
+const me=()=>({sex,hair,body,pal,age:myAge()});
+const drawMoss=async g=>{const t=tiers(g.age);return PX(await recolor(`c/${g.sex}_${g.hair}_${g.body}.png#0`,g.pal,t.al,t.yl),520)};
+const fit=(c,txt,max,size,weight)=>{let f=size;do{c.font=`${weight} ${f}px ${PIXEL?'Galmuri,':''}system-ui,-apple-system,'Apple SD Gothic Neo','Noto Sans KR',sans-serif`;f-=2}while(c.measureText(txt).width>max&&f>12)};
+const rr=(c,x,y,w,h,r)=>{if(PIXEL)r=0;c.beginPath();c.moveTo(x+r,y);c.arcTo(x+w,y,x+w,y+h,r);c.arcTo(x+w,y+h,x,y+h,r);c.arcTo(x,y+h,x,y,r);c.arcTo(x,y,x+w,y,r);c.closePath()};
+const cardPNG=async()=>{const G=genes(per),W=1080,H=1350,cv=document.createElement('canvas');cv.width=W;cv.height=H;const c=cv.getContext('2d');c.imageSmoothingEnabled=!PIXEL;
+c.fillStyle=PAL[pal][1];c.fillRect(0,0,W,H);
+c.fillStyle='#111';fit(c,`${PAL[pal][0]} ${HAIR[hair]} 모스`,W-140,68,900);c.textAlign='left';c.fillText(`${PAL[pal][0]} ${HAIR[hair]} 모스`,70,130);
+c.fillStyle='rgba(0,0,0,.55)';fit(c,'나의 생활로 태어난 단 하나의 캐릭터',W-140,32,600);c.fillText('나의 생활로 태어난 단 하나의 캐릭터',70,180);
+const im=await loadImg(mine&&plantOf(streak)&&LOOK.normal?LOOK.normal:BORN),bh=640,sc=Math.min(bh/im.height,(W-200)/im.width),iw=im.width*sc,ih=im.height*sc;
+c.fillStyle='rgba(0,0,0,.08)';c.beginPath();c.ellipse(W/2,230+bh+6,iw*.42,22,0,0,7);c.fill();c.drawImage(im,(W-iw)/2,230+bh-ih,iw,ih);
+const T=[['컬러',PAL[pal][0],G.cw],['머리',HAIR[hair],G.hw],['체형',BODY[body],G.bw],['나이',ageName(G.age),'']];
+T.forEach((t,i)=>{const x=70+(i%2)*480,y=920+Math.floor(i/2)*170,w=460,h=154;c.fillStyle='rgba(255,255,255,.85)';rr(c,x,y,w,h,28);c.fill();c.fillStyle='rgba(0,0,0,.5)';fit(c,t[0],w-48,26,600);c.fillText(t[0],x+26,y+44);c.fillStyle='#111';fit(c,t[1],w-48,42,900);c.fillText(t[1],x+26,y+94);c.fillStyle='rgba(0,0,0,.5)';const sub=t[2].length>24?t[2].slice(0,23)+'…':t[2];fit(c,sub,w-48,24,500);c.fillText(sub,x+26,y+132)});
+c.fillStyle=PAL[pal][2];fit(c,'MOSS · 내 코드 '+enc(me()),W-140,30,800);c.fillText('MOSS · 내 코드 '+enc(me()),70,H-50);
+return cv.toDataURL('image/png')};
+let lastPNG='';
+const openCard=async()=>{if(!BORN){toast('먼저 모스를 만들어 주세요');return}TRK('card_open');toast('카드를 만드는 중…');lastPNG=await cardPNG();$('iimg').src=lastPNG;$('imod').classList.add('on')};
+$('idl').addEventListener('click',async()=>{TRK('card_save');try{const b=await (await fetch(lastPNG)).blob(),f=new File([b],'my-moss.png',{type:'image/png'});if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f],title:'내 모스'});return}}catch(e){}try{const dl=window.claude&&await window.claude.use('downloads');if(dl){const b=await (await fetch(lastPNG)).blob();await dl.save({filename:'my-moss.png',data:b});toast('저장했어요');return}}catch(e){}toast('이미지를 길게 눌러 저장해 주세요')});
+$('ix').addEventListener('click',()=>$('imod').classList.remove('on'));
+const mcard=async(g,who)=>{const src=who==='나'&&mine&&LOOK.normal?LOOK.normal:await drawMoss(g);return `<div class="mc" style="--t:${PAL[g.pal][1]}"><div class="im"><img src="${src}" alt=""></div><b>${who}</b><small>${PAL[g.pal][0]} · ${HAIR[g.hair]}<br>${BODY[g.body]} · ${ageName(g.age)}</small></div>`};
+const compare=(a,b)=>{let sc=52;const L=[];
+if(a.pal===b.pal){sc+=16;L.push(`둘 다 ${PAL[a.pal][0]}! 잠드는 리듬이 똑같아요.`)}else L.push(`${PAL[a.pal][0]} vs ${PAL[b.pal][0]}, 자는 시간이 달라서 밤에 연락하면 한 명은 자고 있어요.`);
+if(a.body===b.body){sc+=14;L.push(`체형까지 ${BODY[a.body]}로 같아요. 운동 메이트 확정.`)}else if((a.body==='ball'||a.body==='belly')!==(b.body==='ball'||b.body==='belly'))L.push(`한 명은 ${BODY[a.body]}, 한 명은 ${BODY[b.body]}. 서로 산책을 끌어줄 조합이에요.`);else{sc+=6;L.push(`${BODY[a.body]}와 ${BODY[b.body]}, 움직이는 스타일은 달라도 둘 다 부지런해요.`)}
+if(a.hair===b.hair){sc+=8;L.push(`머리 모양도 ${HAIR[a.hair]}로 같아요. 거의 쌍둥이 모스.`)}
+const d=Math.abs(a.age-b.age);sc+=d<5?8:d<15?3:-4;if(d>=20)L.push(`나이 차이 ${d}살, 털실 색으로 세대 차이가 보여요.`);
+return {sc:Math.max(41,Math.min(99,sc)),L}};
+let friend=null;
+const renderCmp=async()=>{const m=me();$('mcode').textContent=enc(m);
+if(!friend){$('duo').innerHTML=(await mcard(m,'나'))+'<div class="mc empty">친구 코드를<br>넣어주세요</div>';$('cres').innerHTML='';return}
+$('duo').innerHTML=(await mcard(m,'나'))+(await mcard(friend,'친구'));const r=compare(m,friend);
+$('cres').innerHTML=`<div class="score">${r.sc}%<small>생활 궁합</small></div><ul class="cl">${r.L.map(x=>`<li>${x}</li>`).join('')}</ul>`};
+const openCmp=async()=>{if(!BORN){toast('먼저 모스를 만들어 주세요');return}TRK('compare_open');$('cmp').classList.add('on');await renderCmp()};
+$('cgo').addEventListener('click',async()=>{const f=dec($('cin').value);if(!f){toast('코드를 다시 확인해 주세요');return}TRK('compare_done');friend=f;try{localStorage.setItem('moss.friend',enc(f))}catch(e){}await renderCmp()});
+$('cx').addEventListener('click',()=>$('cmp').classList.remove('on'));
+$('cshare').addEventListener('click',async()=>{TRK('code_share');const t=INCLAUDE?`내 모스 코드: ${enc(me())}\n나의 생활로 태어나는 캐릭터, 너도 만들어서 궁합 보자!\n${LINK}`:`나의 생활로 태어나는 캐릭터, 너도 만들어서 우리 궁합 보자!\n${LINK}?f=${enc(me())}`;
+let ta=$('ctext');if(!ta){ta=document.createElement('textarea');ta.id='ctext';ta.readOnly=true;ta.style.cssText='width:100%;height:92px;margin-top:8px;border:1.5px solid #d4d4dc;border-radius:14px;padding:10px;font-size:13px;line-height:1.45;resize:none;font-family:inherit';$('cshare').after(ta)}ta.value=t;
+try{if(navigator.share&&(!navigator.canShare||navigator.canShare({text:t}))){await navigator.share({text:t});return}}catch(e){if(e&&e.name==='AbortError')return}
+let ok=false;try{ta.focus();ta.select();ta.setSelectionRange(0,t.length);ok=document.execCommand('copy')}catch(e){}
+if(!ok)try{await navigator.clipboard.writeText(t);ok=true}catch(e){}
+toast(ok?'복사했어요. 친구에게 붙여넣어 보내세요':'아래 글을 길게 눌러 복사해서 보내세요')});
+['bsave','hsave'].forEach(i=>$(i).addEventListener('click',openCard));['bcmp','hcmp'].forEach(i=>$(i).addEventListener('click',openCmp));
+{const q=new URLSearchParams(location.search).get('f')||(location.hash.match(/f=([\w-]+)/)||[])[1]||(()=>{try{return localStorage.getItem('moss.friend')}catch(e){return null}})();const f=dec(q);if(f){friend=f;$('cin').value=enc(f)}}
+
+const setStyle=async(st,save=true)=>{PIXEL=st==='pixel';document.body.classList.toggle('pixel',PIXEL);document.querySelectorAll('[data-sty]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.sty===st));if(save)try{localStorage.setItem('moss.style',st)}catch(e){}if(PIXEL&&document.fonts)try{await document.fonts.load('700 16px Galmuri')}catch(e){}await applyLook();if(!$('born').hidden&&BORN)$('bimg').src=BORN};
+document.addEventListener('click',e=>{const b=e.target.closest('[data-sty]');if(b)setStyle(b.dataset.sty)});
+{let st='toon';try{localStorage.removeItem('moss.style')}catch(e){}PIXEL=st==='pixel';document.body.classList.toggle('pixel',PIXEL);document.querySelectorAll('[data-sty]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.sty===st))}
+renderPer();
+let S=null;try{S=JSON.parse(localStorage.getItem(SK))}catch(e){}
+if(S&&S.p&&!new URLSearchParams(location.search).has('new')){mine=true;per=S.p;const G=genes(per);sex=per.sex||'f';pal=G.c;hair=G.h;body=G.b;ageLv=G.al;yLv=G.yl;items=G.it;if(typeof S.coin==='number')coin=Math.max(S.coin,5000);owned=new Set(S.owned||['normal']);gear=new Set((S.gear||[]).filter(k=>GEAR[k]));eq=S.eq&&S.eq.outfit?{outfit:S.eq.outfit}:{};claimed=S.day===new Date().toDateString()&&!!S.claimed;if(S.v){$('sl').value=S.v[0];$('sp').value=S.v[1];$('wt').value=S.v[2]}$('birth').hidden=true;applyLook()}
+else{startBirth();applyLook();if(friend)head('친구가 궁합을 보냈어요','나의 생활로<br>모스가 태어나요','질문 6개에 답하면 내 모스가 태어나고, 친구 모스와 궁합을 볼 수 있어요.')}
+}
+</script>
+</body>
+</html>
