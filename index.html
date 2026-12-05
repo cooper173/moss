@@ -134,7 +134,7 @@ input[type=range]{width:100%;height:44px;accent-color:#6e56cf;margin:0}
 .rd .ln i{display:block;height:100%;width:0;background:var(--k);transition:width .7s}
 .born{position:absolute;inset:0;display:grid;grid-template-rows:minmax(0,1fr) auto;gap:10px}
 .born .pic{position:relative;border-radius:26px;background:var(--t,#eee);overflow:hidden}
-.born .pic img{position:absolute;left:50%;bottom:6%;max-height:86%;max-width:90%;transform:translateX(-50%) scale(.6);opacity:0;transition:transform .5s cubic-bezier(.3,1.5,.5,1),opacity .3s}
+.born .pic img{position:absolute;left:50%;bottom:14%;max-height:82%;max-width:90%;transform:translateX(-50%) scale(.6);opacity:0;transition:transform .5s cubic-bezier(.3,1.5,.5,1),opacity .3s}
 .born.on .pic img{transform:translateX(-50%) scale(1);opacity:1}
 .traits{display:grid;gap:8px}
 .tr2{background:#fff;border-radius:16px;padding:10px 12px;display:grid;grid-template-columns:30px minmax(0,1fr);gap:10px;align-items:center}
@@ -215,7 +215,7 @@ input,textarea,select{color:#1b1b22;-webkit-text-fill-color:#1b1b22;color-scheme
 @media(max-height:760px){.hero{height:auto;min-height:220px}.home{grid-template-rows:minmax(0,1fr) auto auto;overflow:hidden}.qs .q{padding-top:6px;padding-bottom:6px}.cta{height:50px}}
 .test .ab button{background:var(--card);color:var(--ink);border:1.5px solid currentColor}
 
-.born .pic canvas.bv{position:absolute;left:50%;top:-8.7%;height:119.4%;aspect-ratio:3/4;transform:translateX(-50%);mix-blend-mode:multiply;pointer-events:none;transition:opacity .35s}
+.born .pic canvas.bv{position:absolute;left:50%;top:-12%;height:113.9%;aspect-ratio:3/4;transform:translate(-50%,-20.5%);mix-blend-mode:multiply;pointer-events:none;transition:opacity .35s,transform 1.1s cubic-bezier(.3,1.25,.5,1)}.born .pic canvas.bv.up{transform:translate(-50%,0)}
 .born.vid .pic img{opacity:0!important;transform:translateX(-50%) scale(1)!important;transition:opacity .35s!important}
 .born.vid .traits{opacity:0}.born .traits{transition:opacity .4s}
 </style>
@@ -282,7 +282,7 @@ input,textarea,select{color:#1b1b22;-webkit-text-fill-color:#1b1b22;color-scheme
 <fieldset><legend><b>6</b> 태어난 해는요?</legend><div class="rg"><input type="number" id="qby" inputmode="numeric" min="1930" max="2026" value="1995" aria-label="태어난 해"><span>년</span></div></fieldset>
 </form>
 <div class="reads" id="reads" hidden></div>
-<div class="born" id="born" hidden><div class="share" id="share"><div class="pic" id="bpic"><img id="bimg" alt="새로 태어난 모스"><span class="wm">MOSS · 나의 생활로 태어난 모스</span></div><div class="traits" id="traits"></div></div></div>
+<div class="born" id="born" hidden><div class="share" id="share"><div class="pic" id="bpic"><img id="bimg" alt="새로 태어난 모스"></div><div class="traits" id="traits"></div></div></div>
 </div>
 <div class="bb"><div class="ab" style="margin:0 0 6px" id="bx" hidden><button type="button" id="bsave">이미지 저장</button><button type="button" id="bcmp">친구랑 비교</button></div><button type="button" class="bbtn" id="bgo">시작하기</button><button type="button" class="bsub" id="bman" hidden>건강 앱 없이 직접 입력할게요</button><button type="button" class="bsub" id="bre" hidden>다시 해보기</button></div>
 <div class="hksh" id="hksh" hidden><div class="hkc" id="hkc"><div class="hki">♥</div><h3 id="hkt">‘모스’가 건강 데이터에 접근하려고 해요</h3><p>지난 30일 기록으로 모스의 생김새가 정해져요. 읽기만 하고 밖으로 보내지 않아요.</p><ul class="hkl"><li><span>수면</span><i></i></li><li><span>걸음 수</span><i></i></li><li><span>운동 기록</span><i></i></li><li><span>생년월일 · 성별</span><i></i></li></ul><button type="button" class="hkok" id="hkok">허용</button><button type="button" class="hkno" id="hkno">허용 안 함</button></div></div>
@@ -502,7 +502,7 @@ const prepVid=()=>{BV=null;const k=`${sex}_${hair}_${body}`,e=VID[k];if(!e||matc
 const playVid=()=>{const b=BV;if(!b)return false;const born=$('born'),pic=$('bpic');pic.querySelectorAll('canvas.bv').forEach(c=>c.remove());const v=b.v,cv=document.createElement('canvas');cv.className='bv';cv.width=384;cv.height=512;const x=cv.getContext('2d',{willReadFrequently:true});pic.appendChild(cv);born.classList.add('vid');
 let done=false,raf=0,tainted=false;const end=()=>{if(done)return;done=true;cancelAnimationFrame(raf);born.classList.remove('vid');cv.style.opacity=0;setTimeout(()=>cv.remove(),450);try{v.pause()}catch(_){} };
 const draw=()=>{if(done)return;x.drawImage(v,0,0,384,512);if(!tainted){try{const D=x.getImageData(0,0,384,512);recolorPx(D.data,384,pal,ageLv);x.putImageData(D,0,0)}catch(e){tainted=true}}if(v.ended||v.currentTime>=v.duration-.12){end();return}raf=requestAnimationFrame(draw)};
-const go=()=>{try{v.currentTime=b.t}catch(_){}const p=v.play();if(p&&p.catch)p.catch(()=>end());raf=requestAnimationFrame(draw)};
+const go=()=>{setTimeout(()=>cv.classList.add('up'),850);try{v.currentTime=b.t}catch(_){}const p=v.play();if(p&&p.catch)p.catch(()=>end());raf=requestAnimationFrame(draw)};
 if(b.ready)go();else{v.addEventListener('loadeddata',go,{once:true});setTimeout(()=>{if(!b.ready)end()},2500)}
 v.addEventListener('error',end,{once:true});setTimeout(end,6000);return true};
 const result=p=>{B.step=4;const G=genes(p);
