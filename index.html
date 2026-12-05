@@ -39,7 +39,7 @@ button:focus-visible{outline:2px solid #6e56cf;outline-offset:2px}
 .hero{position:relative;border-radius:26px;background:var(--t,#e8f6df);overflow:hidden;transition:background .35s;min-height:260px}
 .spr{position:absolute;left:0;right:0;top:72px;bottom:46px}
 .spr img{position:absolute;left:50%;bottom:0;max-height:100%;max-width:94%;transform:translateX(-50%);opacity:0;transition:opacity .25s}
-.spr img.on{opacity:1}#dm[hidden],#gg[hidden],#pay[hidden]{display:none}.spr img{height:100%;width:94%;max-height:none;max-width:none;object-fit:contain;object-position:50% 100%}
+.spr img.on{opacity:1}@keyframes boing{0%{transform:translateX(-50%) scale(1,1)}15%{transform:translateX(-50%) scale(1.08,.88)}40%{transform:translateX(-50%) translateY(-14%) scale(.94,1.08)}62%{transform:translateX(-50%) scale(1.05,.93)}80%{transform:translateX(-50%) translateY(-3%) scale(.98,1.02)}100%{transform:translateX(-50%) scale(1,1)}}@keyframes wob{0%,100%{transform:translateX(-50%) rotate(0)}20%{transform:translateX(-50%) rotate(-6deg)}45%{transform:translateX(-50%) rotate(5deg)}70%{transform:translateX(-50%) rotate(-3deg)}}.spr img.on.boing{animation:boing .62s ease-out;transform-origin:50% 100%}.spr img.on.wob{animation:wob .6s ease-in-out;transform-origin:50% 100%}.spr{cursor:pointer;-webkit-tap-highlight-color:transparent}#dm[hidden],#gg[hidden],#pay[hidden]{display:none}.spr img{height:100%;width:94%;max-height:none;max-width:none;object-fit:contain;object-position:50% 100%}
 .sh{position:absolute;left:50%;bottom:40px;width:46%;height:16px;transform:translateX(-50%);border-radius:50%;background:rgba(0,0,0,.08)}
 .bub{position:absolute;left:14px;top:14px;max-width:calc(100% - 110px);background:#fff;border-radius:16px 16px 16px 4px;padding:8px 12px;font-size:13.5px;font-weight:500;line-height:1.4;box-shadow:0 2px 8px rgba(0,0,0,.06)}
 .st{position:absolute;right:14px;top:16px;font-size:12px;font-weight:700;background:rgba(255,255,255,.75);padding:3px 10px;border-radius:12px;white-space:nowrap}
@@ -549,12 +549,13 @@ if(rem<.3&&!born.classList.contains('vfade'))born.classList.add('vfade');if(v.en
 const go=()=>{try{v.currentTime=b.t}catch(_){}const p=v.play();if(p&&p.catch)p.catch(()=>end());raf=requestAnimationFrame(draw)};
 if(b.ready)go();else{v.addEventListener('loadeddata',go,{once:true});setTimeout(()=>{if(!b.ready)end()},2500)}
 v.addEventListener('error',end,{once:true});setTimeout(end,6000);return true};
-const result=p=>{B.step=4;const G=genes(p);try{const bd=bornD(p);$('sl').value=bd.s;$('sp').value=bd.st;$('wt').value=bd.w;$('lz').checked=false;if(typeof draw==='function')draw()}catch(e){}
+let BWAIT=false;const result=p=>{B.step=4;const G=genes(p);try{const bd=bornD(p);$('sl').value=bd.s;$('sp').value=bd.st;$('wt').value=bd.w;$('lz').checked=false;if(typeof draw==='function')draw()}catch(e){}
 head(null,`${PAL[pal][0]} ${HAIR[hair]} 모스`,'이미지로 저장하거나 친구와 궁합을 비교해 보세요');
-show('born');const vOK=playVid(),tired=!!(BORN&&LOOK.normal&&BORN!==LOOK.normal);$('share').style.setProperty('--t',PAL[pal][1]);$('share').style.setProperty('--c',PAL[pal][2]);$('bimg').src=vOK&&tired?LOOK.normal:BORN;centerImg($('bimg'));if(vOK&&tired){const t0=Date.now(),w=()=>{if(B.step!==4)return;if($('born').classList.contains('vid')&&Date.now()-t0<9000){setTimeout(w,120);return}setTimeout(()=>{if(B.step!==4)return;const im=$('bimg');im.classList.remove('yawn');void im.offsetWidth;im.classList.add('yawn');setTimeout(()=>{im.src=BORN;centerImg(im)},200);setTimeout(()=>im.classList.remove('yawn'),700)},650)};setTimeout(w,500)}
+show('born');const vOK=playVid();BWAIT=vOK;const bOK=()=>{if(!BWAIT)return;BWAIT=false;if(B.step===4)$('bgo').disabled=false};setTimeout(bOK,12000);const tired=!!(BORN&&LOOK.normal&&BORN!==LOOK.normal);$('share').style.setProperty('--t',PAL[pal][1]);$('share').style.setProperty('--c',PAL[pal][2]);$('bimg').src=vOK&&tired?LOOK.normal:BORN;centerImg($('bimg'));if(vOK&&!tired){const t1=Date.now(),w1=()=>{if(B.step!==4)return;if($('born').classList.contains('vid')&&Date.now()-t1<9000){setTimeout(w1,120);return}bOK()};setTimeout(w1,500)}
+if(vOK&&tired){const t0=Date.now(),w=()=>{if(B.step!==4)return;if($('born').classList.contains('vid')&&Date.now()-t0<9000){setTimeout(w,120);return}setTimeout(()=>{if(B.step!==4)return;const im=$('bimg');im.classList.remove('yawn');void im.offsetWidth;im.classList.add('yawn');setTimeout(()=>{im.src=BORN;centerImg(im);setTimeout(bOK,350)},200);setTimeout(()=>im.classList.remove('yawn'),700)},650)};setTimeout(w,500)}
 const T=[['컬러',PAL[pal][0],G.cw],['머리',HAIR[hair],G.hw],['체형',BODY[body],G.bw],['나이',ageName(G.age),yLv?['','새싹 한 잎이 아직 남아 있어요','머리 위 새싹이 쑥쑥 자라는 중','머리에 새싹이 막 돋은 아기 모스'][yLv]:['털실이 가장 선명해요','흰 털실이 한두 가닥 보여요','흰 털실이 군데군데 섞였어요','털실 절반이 은빛이에요','은빛 털실이 가득해요'][ageLv]]];
 $('traits').innerHTML=`<div class="tg">${T.map(x=>`<div class="tr2"><div><small>${x[0]}</small><b>${x[1]}</b><em>${x[2]}</em></div></div>`).join('')}</div>`+(items.length?`<div class="its">${items.map(k=>`<span><img src="it/${k}.jpg" alt="">${ITEM[k]}</span>`).join('')}</div>`:'');
-requestAnimationFrame(()=>requestAnimationFrame(()=>$('born').classList.add('on')));$('bgo').textContent='이 모스와 시작하기';$('bgo').className='bbtn';$('bgo').disabled=false;$('bre').hidden=false};
+requestAnimationFrame(()=>requestAnimationFrame(()=>$('born').classList.add('on')));$('bgo').textContent='이 모스와 시작하기';$('bgo').className='bbtn';$('bgo').disabled=!!BWAIT;$('bre').hidden=false};
 const HKN=/android/i.test(navigator.userAgent)?'헬스 커넥트':'Apple 건강';
 const toQuiz=(hk)=>{B.step=2;B.hk=!!hk;$('bman').hidden=true;
 document.querySelectorAll('#qf .hkb,#qf .hknote').forEach(x=>x.remove());
@@ -632,6 +633,10 @@ const fbLater=(ms)=>setTimeout(function t(){if(!fbOpen()&&!fbSt().done&&(fbSt().
 $('fbx').addEventListener('click',()=>{const st=fbSt();st.later=(st.later||0)+1;st.at=Date.now();fbSv(st);$('fbm').classList.remove('on');TRK('feedback_later')});
 $('fbgo').addEventListener('click',()=>{const note=($('fbt').value||'').trim().slice(0,100);TRK('feedback',{like:+FB.like,back:FB.back,note:note||'-',body,hair});fbSv({done:1});$('fbm').classList.remove('on');toast('고마워요! 모스가 기억할게요')});
 {const st=fbSt();if(!st.done&&st.later===1&&Date.now()-(st.at||0)>36e5)fbLater(12000)}
+
+{const POKE=['히히, 간지러워!','앗! 털실 풀린다~','또 만져줘!','깜짝이야!','오늘도 같이 걷자!','뭐야뭐야?'];let pt=0,pn=0;
+$('spr').addEventListener('click',()=>{const im=document.querySelector('#spr img.on');if(!im)return;const c=(pn++%3===2)?'wob':'boing';im.classList.remove('boing','wob');void im.offsetWidth;im.classList.add(c);setTimeout(()=>im.classList.remove(c),700);
+const say=$('say'),old=say.dataset.o||say.textContent;say.dataset.o=old;say.textContent=POKE[Math.floor(Math.random()*POKE.length)];clearTimeout(pt);pt=setTimeout(()=>{say.textContent=say.dataset.o;delete say.dataset.o},1800);if(navigator.vibrate)try{navigator.vibrate(12)}catch(e){};if(typeof TRK==='function')TRK.once('moss_poke')})}
 ['bsave','hsave'].forEach(i=>$(i).addEventListener('click',openCard));['bcmp','hcmp'].forEach(i=>$(i).addEventListener('click',openCmp));
 {const q=new URLSearchParams(location.search).get('f')||(location.hash.match(/f=([\w-]+)/)||[])[1]||(()=>{try{return localStorage.getItem('moss.friend')}catch(e){return null}})();const f=dec(q);if(f){friend=f;$('cin').value=enc(f)}}
 
