@@ -212,7 +212,7 @@ input[type=range]{width:100%;height:44px;accent-color:#6e56cf;margin:0}
 .gg{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}.gi{background:#fff;border-radius:18px;padding:10px;display:flex;flex-direction:column;align-items:center;text-align:center;box-shadow:0 1px 0 rgba(0,0,0,.04)}.gi img{width:72px;height:72px;object-fit:contain;margin:4px 0}.gi b{font-size:14px}.gi small{font-size:12px;color:#777;min-height:16px}.gi button{margin-top:6px;width:100%;padding:8px 0;border-radius:12px;border:1.5px solid #111;background:#fff;font:700 13px/1 inherit;cursor:pointer}.gi button.on{background:#111;color:#fff}.gi button.buy{background:#ffe08a;border-color:#ffe08a}.gi.rare{background:linear-gradient(160deg,#fff,#eaf6e4)}.gi .tag{font-size:10.5px;font-weight:800;color:#3f9a4a}
 input,textarea,select{color:#1b1b22;-webkit-text-fill-color:#1b1b22;color-scheme:light}input::placeholder{color:#9a9aa6;-webkit-text-fill-color:#9a9aa6}
 .hkb{display:inline-block;margin-left:6px;padding:1px 7px;border-radius:9px;background:#e8f6ea;color:#2f8a46;font-size:11px;font-weight:700;vertical-align:2px}.hknote{margin:0 0 10px;padding:10px 12px;border-radius:12px;background:#fff7e0;color:#7a5a00;font-size:12.5px;line-height:1.5}.hksh{position:absolute;inset:0;z-index:30;display:flex;align-items:flex-end;background:rgba(20,20,30,.45)}.hksh[hidden]{display:none}.hkc{width:100%;background:#fff;border-radius:22px 22px 0 0;padding:20px 20px 18px;animation:hkup .28s ease}@keyframes hkup{from{transform:translateY(40%);opacity:0}}.hkc .hki{width:52px;height:52px;border-radius:14px;background:linear-gradient(135deg,#ff5a78,#ff2d55);display:grid;place-items:center;margin:0 auto 10px;color:#fff;font-size:28px}.hkc.gg .hki{background:linear-gradient(135deg,#4caf50,#1e88e5)}.hkc h3{text-align:center;font-size:17px;margin:0 0 4px}.hkc>p{text-align:center;font-size:13px;color:#6b6b78;margin:0 0 12px}.hkl{list-style:none;margin:0 0 14px;padding:0;border:1px solid #eee;border-radius:14px}.hkl li{display:flex;align-items:center;gap:10px;padding:11px 14px;font-size:14.5px;border-top:1px solid #f0f0f3}.hkl li:first-child{border-top:0}.hkl li span{flex:1}.hkl li i{font-style:normal;width:40px;height:24px;border-radius:12px;background:#34c759;position:relative}.hkl li i::after{content:'';position:absolute;right:2px;top:2px;width:20px;height:20px;border-radius:50%;background:#fff}.hkc .hkok{width:100%;min-height:50px;border:0;border-radius:14px;background:#111;color:#fff;font-size:16px;font-weight:700}.hkc .hkno{width:100%;border:0;background:none;color:#6b6b78;font-size:14px;min-height:40px;margin-top:4px}.bback{display:inline-flex;align-items:center;gap:2px;margin:-10px 0 6px -8px;padding:6px 8px;border:0;background:none;color:#55556a;font-size:14px;font-weight:600;min-height:36px}.bback::before{content:'‹';font-size:24px;line-height:1;margin-top:-3px}
-@media(max-height:760px){.hero{height:auto;min-height:220px}.home{grid-template-rows:minmax(0,1fr) auto auto;overflow:hidden}.qs .q{padding-top:6px;padding-bottom:6px}.cta{height:50px}}
+@media(max-height:760px){.hero{height:auto;min-height:220px}.home{grid-template-rows:minmax(0,1fr) auto auto;overflow:hidden}.qs .q{padding-top:6px;padding-bottom:6px}.qs .q .ln{height:8px;overflow:visible;position:relative;margin-top:7px;margin-right:8px}.qs .q .ln i{border-radius:4px}.qs .q .ln s{position:absolute;top:-3px;bottom:-3px;width:2px;margin-left:-1px;background:rgba(17,17,17,.22);border-radius:1px}.qs .q .ln .kn{position:absolute;top:50%;width:20px;height:20px;border-radius:50%;background:#fff;border:3px solid var(--c);box-shadow:0 1px 4px rgba(0,0,0,.2);transform:translate(-50%,-50%);box-sizing:border-box}.qs{touch-action:pan-y}.qs.drag .ln i{transition:none!important}.qs.drag .q .ln .kn{transform:translate(-50%,-50%) scale(1.25)}@keyframes nudge{0%,100%{margin-left:0}30%{margin-left:-14px}60%{margin-left:10px}}.qs.hint .q:first-child .ln .kn{animation:nudge 1.1s ease-in-out 1.2s 3}.qhint{margin:6px 4px 0;font-size:11.5px;color:var(--g);text-align:center;line-height:1.4}.cta{height:50px}}
 .test .ab button{background:var(--card);color:var(--ink);border:1.5px solid currentColor}
 
 .born .pic canvas.bv{position:absolute;left:50%;top:-12%;height:113.9%;width:auto;aspect-ratio:3/4;object-fit:fill;transform:translate(-50%,0);pointer-events:none;transition:opacity .35s}
@@ -241,7 +241,7 @@ input,textarea,select{color:#1b1b22;-webkit-text-fill-color:#1b1b22;color-scheme
 <span class="st" id="st"></span>
 <div class="lvl"><span id="lv"></span><div class="xp"><i id="xp"></i></div><em id="type"></em></div>
 </div>
-<div class="qs" id="qs"></div>
+<div class="qs" id="qs"></div><p class="qhint">막대를 밀면 모스가 바뀌어요 · 정식 앱에선 건강 앱 기록이 자동으로 채워져요</p>
 <div class="act"><button type="button" class="cta" id="cta"></button></div>
 </div>
 </section>
@@ -298,9 +298,9 @@ input,textarea,select{color:#1b1b22;-webkit-text-fill-color:#1b1b22;color-scheme
 <aside class="test">
 <h2>오늘 기록</h2>
 <p>어젯밤 잠, 오늘 걸음, 마신 물을 맞춰 보세요. 모스의 오늘 상태가 바뀌어요.</p>
-<div class="tr"><label for="sl">수면</label><input type="range" id="sl" min="3" max="10" step="0.5" value="7.5"><output id="slv"></output></div>
-<div class="tr"><label for="sp">걸음</label><input type="range" id="sp" min="0" max="16000" step="500" value="6000"><output id="spv"></output></div>
-<div class="tr"><label for="wt">물</label><input type="range" id="wt" min="0" max="10" step="1" value="5"><output id="wtv"></output></div>
+<div class="tr" hidden><label for="sl">수면</label><input type="range" id="sl" min="3" max="10" step="0.5" value="7.5"><output id="slv"></output></div>
+<div class="tr" hidden><label for="sp">걸음</label><input type="range" id="sp" min="0" max="16000" step="500" value="6000"><output id="spv"></output></div>
+<div class="tr" hidden><label for="wt">물</label><input type="range" id="wt" min="0" max="10" step="1" value="5"><output id="wtv"></output></div>
 <div class="tr"><label for="sk">연속 기록</label><input type="range" id="sk" min="0" max="30" step="1" value="0"><output id="skv"></output></div>
 <div class="dev"><label class="chk"><input type="checkbox" id="lz"> 최근 3일 거의 안 걸음</label>
 <div class="pre">
@@ -450,8 +450,8 @@ document.querySelectorAll('#spr img').forEach(i=>i.classList.toggle('on',i.datas
 $('hero').style.setProperty('--t',e[3]);$('st').textContent=e[4];if(k==='sleepy'&&d.s<=3.5)$('st').textContent='밤샘 마감';
 const o=ok(d),n=o.filter(Boolean).length;
 $('say').textContent=n===3&&!claimed&&(k==='normal'||k==='happy'||k==='diet')?'퀘스트 다 깼다! 상자 열어보자!':k==='diet'&&n<3?`${SAY[body].diet} 퀘스트 ${n}/3`:(SAY[body]||{})[k]||e[2];
-const Q=[['7시간 자기',`${d.s}h`,'/ 7h',Math.min(1,d.s/7)],['7,000보 걷기',d.st.toLocaleString(),'/ 7,000',Math.min(1,d.st/7000)],['물 6잔',`${d.w}잔`,'/ 6잔',Math.min(1,d.w/6)]];
-$('qs').innerHTML=Q.map((q,i)=>`<button type="button" class="q${o[i]?' done':''}" data-i="${i}"><span class="ic" style="background:${IC[i][0]}"><svg viewBox="0 0 18 18">${o[i]?'<path d="M4 9.5l3.2 3L14 5.5" stroke="'+COL[i]+'" stroke-width="2.4" fill="none" stroke-linecap="round" stroke-linejoin="round"/>':IC[i][1]}</svg></span><div><b>${q[0]}</b><div class="ln" style="--c:${COL[i]}"><i style="width:${Math.max(3,q[3]*100)}%"></i></div></div><span class="v">${q[1]}<small>${q[2]}</small></span></button>`).join('');
+const Q=[['7시간 자기',`${d.s}h`,'/ 7h',d.s/10,.7],['7,000보 걷기',d.st.toLocaleString(),'/ 7,000',d.st/16000,7/16],['물 6잔',`${d.w}잔`,'/ 6잔',d.w/10,.6]];
+$('qs').innerHTML=Q.map((q,i)=>`<button type="button" class="q${o[i]?' done':''}" data-i="${i}"><span class="ic" style="background:${IC[i][0]}"><svg viewBox="0 0 18 18">${o[i]?'<path d="M4 9.5l3.2 3L14 5.5" stroke="'+COL[i]+'" stroke-width="2.4" fill="none" stroke-linecap="round" stroke-linejoin="round"/>':IC[i][1]}</svg></span><div><b>${q[0]}</b><div class="ln" style="--c:${COL[i]}"><i style="width:${Math.max(3,q[3]*100)}%"></i><s style="left:${q[4]*100}%"></s><em class="kn" style="left:${q[3]*100}%"></em></div></div><span class="v">${q[1]}<small>${q[2]}</small></span></button>`).join('');
 const cta=$('cta');const ready=n===3&&!claimed;cta.classList.toggle('go',ready);
 cta.innerHTML=ready?'오늘의 상자 열기 <i>+30 코인</i>':claimed?'오늘 상자는 받았어요':k==='lazy'?'같이 산책 가기':k==='sleepy'?'오늘은 일찍 자기':k==='thirsty'?'물 한 잔 마시기':`물 한 잔 기록 · 퀘스트 ${n}/3`;
 const all=past.concat([d]),tot=all.reduce((a,x)=>a+ok(x).filter(Boolean).length,0);
@@ -474,8 +474,17 @@ $('cta').addEventListener('click',()=>{const n=$('qs').querySelectorAll('.done')
 if(n===3&&!claimed){TRK('quest_done');claimed=true;coin+=30;reveal(cur,`${ED[cur][1]} ${ED[cur][0]}`,'퀘스트 완료 보상 +30 코인');return}
 if(claimed){toast('내일 새 퀘스트가 열려요');return}
 if(cur==='lazy'){$('lz').checked=false;$('sp').value=+$('sp').value+4000}else if(cur==='sleepy'){$('sl').value=7.5}else{$('wt').value=Math.min(10,+$('wt').value+1)}draw()});
-const qclick=e=>{const b=e.target.closest('.q');if(!b)return;const i=+b.dataset.i;if(i===2){$('wt').value=Math.min(10,+$('wt').value+1);draw();toast('물 1잔 기록했어요')}else toast(i===0?'수면은 건강 앱에서 자동으로 들어와요':'걸음은 건강 앱에서 자동으로 들어와요')};
+const qclick=e=>{const b=e.target.closest('.q');if(!b)return;const i=+b.dataset.i;if(i===2){$('wt').value=Math.min(10,+$('wt').value+1);draw();toast('물 1잔 기록했어요')}else toast('막대를 좌우로 밀어 보세요 · 정식 앱에선 건강 앱에서 자동으로 들어와요')};
 $('pay').addEventListener('click',()=>{TRK('pay_intent');toast('아직 준비 중이에요. 관심 가져줘서 고마워요!')});
+
+{const RG=[['sl',0,10,.5,3],['sp',0,16000,500,0],['wt',0,10,1,0]];let dg=null,moved=false;
+const setV=(i,x)=>{const g=RG[i],r=dg.r,f=Math.min(1,Math.max(0,(x-r.left)/r.width));let v=Math.round(f*g[2]/g[3])*g[3];v=Math.max(g[4],v);const e=$(g[0]);if(+e.value!==v){e.value=v;if(i===1)$('lz').checked=false;draw()}};
+$('qs').addEventListener('pointerdown',e=>{const q=e.target.closest('.q');if(!q)return;const ln=q.querySelector('.ln');if(!ln)return;dg={i:+q.dataset.i,x0:e.clientX,y0:e.clientY,r:ln.getBoundingClientRect(),on:false};moved=false});
+addEventListener('pointermove',e=>{if(!dg)return;if(!dg.on){if(Math.abs(e.clientX-dg.x0)>6&&Math.abs(e.clientX-dg.x0)>Math.abs(e.clientY-dg.y0)){dg.on=true;moved=true;$('qs').classList.add('drag');if(!dg.t){dg.t=1;TRK.once('quest_drag')}}else return}e.preventDefault();setV(dg.i,e.clientX)},{passive:false});
+try{if(localStorage.getItem('moss.dragged')!=='1')$('qs').classList.add('hint')}catch(e){}
+const up=()=>{if(!dg)return;if(dg.on){$('qs').classList.remove('drag','hint');try{localStorage.setItem('moss.dragged','1')}catch(e){}}dg=null};addEventListener('pointerup',up);addEventListener('pointercancel',up);
+$('qs').addEventListener('click',e=>{if(moved){e.stopImmediatePropagation();moved=false}},true);
+$('qs').addEventListener('touchmove',e=>{if(dg&&dg.on)e.preventDefault()},{passive:false});}
 $('qs').addEventListener('click',qclick);$('ql').addEventListener('click',qclick);
 $('buy').addEventListener('click',()=>{if(coin<100){TRK('box_no_coin');toast('코인이 부족해요');return}TRK('box_open');coin-=100;const r=Math.random(),key=r<.16?'rare':KEYS.at(Math.floor(Math.random()*6));const E=key==='rare'?['밤샘 마감','No.07']:ED[key];reveal(key,`${E[1]} ${E[0]}`,'랜덤박스에서 나왔어요');draw()});
 document.querySelectorAll('.nv').forEach(t=>t.addEventListener('click',()=>{document.querySelectorAll('.nv').forEach(x=>x.setAttribute('aria-selected',x===t));['home','quest','col','box'].forEach(v=>$('v-'+v).hidden=v!==t.dataset.v)}));
