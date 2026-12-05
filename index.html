@@ -568,7 +568,7 @@ $('bre').addEventListener('click',()=>{$('bre').hidden=true;toQuiz(B.hk)});
 $('bgo').addEventListener('click',()=>{
 if(B.step===1){TRK.once('quiz_start',{via:'health'});$('hkc').classList.toggle('gg',HKN==='헬스 커넥트');$('hkt').textContent=`‘모스’가 ${HKN} 데이터에 접근하려고 해요`;$('hksh').hidden=false;return}
 if(B.step===2){reading(fromAnswers());return}
-if(B.step===4){TRK.once('moss_born',{body,hair,age_band:ageName(YR-per.by)});mine=true;regear();$('birth').hidden=true;$('sl').value=per.s;$('sp').value=Math.min(16000,Math.round(per.st/500)*500);owned=new Set(['normal']);draw();toast(`${PAL[pal][0]} ${HAIR[hair]} 모스와 함께 시작해요`);if(friend)setTimeout(openCmp,700)}});
+if(B.step===4){TRK.once('moss_born',{body,hair,age_band:ageName(YR-per.by)});mine=true;regear();$('birth').hidden=true;{const bd=bornD(per);$('sl').value=bd.s;$('sp').value=bd.st;$('wt').value=bd.w;$('lz').checked=false}owned=new Set(['normal']);draw();toast(`${PAL[pal][0]} ${HAIR[hair]} 모스와 함께 시작해요`);if(friend)setTimeout(openCmp,700)}});
 const DK='moss.dev';let dv=false;try{dv=localStorage.getItem(DK)==='1'}catch(e){}if(new URLSearchParams(location.search).has('dev'))dv=true;document.body.classList.toggle('dev-on',dv);
 {let tc=0,tt0=0;document.addEventListener('click',e=>{if(!e.target.closest('.hd h1,#b1 h2'))return;const t=Date.now();tc=t-tt0<600?tc+1:1;tt0=t;if(tc>=5){tc=0;const on=!document.body.classList.contains('dev-on');document.body.classList.toggle('dev-on',on);try{localStorage.setItem(DK,on?'1':'0')}catch(e){}toast(on?'테스트 모드 켜짐':'테스트 모드 꺼짐')}})}
 const INCLAUDE=/claude/i.test(location.hostname)||location.protocol==='file:';const LINK=INCLAUDE?'https://claude.ai/artifact/QbiKMnLdSm6pWM33eukCcY':location.origin+location.pathname;
