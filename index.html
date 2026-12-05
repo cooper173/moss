@@ -508,11 +508,11 @@ const prepVid=()=>{BV=null;const k=`${sex}_${hair}_${body}`,e=VID[k];if(!e||matc
 const GLFS=`precision mediump float;varying vec2 vT;uniform sampler2D t;uniform vec2 o;uniform float z;uniform vec4 P;uniform float P4,hasP,ash;
 vec3 h2(vec3 c){vec4 K=vec4(0.,-1./3.,2./3.,-1.);vec4 p=mix(vec4(c.bg,K.wz),vec4(c.gb,K.xy),step(c.b,c.g));vec4 q=mix(vec4(p.xyw,c.r),vec4(c.r,p.yzx),step(p.x,c.r));float d=q.x-min(q.w,q.y);float e=1.0e-10;return vec3(abs(q.z+(q.w-q.y)/(6.*d+e)),d/(q.x+e),q.x);}
 vec3 r2(vec3 c){vec4 K=vec4(1.,2./3.,1./3.,3.);vec3 p=abs(fract(c.xxx+K.xyz)*6.-K.www);return c.z*mix(K.xxx,clamp(p-K.xxx,0.,1.),c.y);}
-void main(){vec2 q=(vT-o)/z;if(q.x<0.||q.y<0.||q.x>1.||q.y>1.){gl_FragColor=vec4(0.);return;}if(q.x<.014||q.y<.011||q.x>.986||q.y>.989){gl_FragColor=vec4(1.);return;}vec3 c=texture2D(t,q).rgb;float mn=min(c.r,min(c.g,c.b)),mx=max(c.r,max(c.g,c.b));
-if(mn>.87){gl_FragColor=vec4(1.);return;}if(mn>.804&&mx-mn<.07){c=mix(c,vec3(1.),(mn-.804)/.066);gl_FragColor=vec4(c,1.);return;}
+void main(){vec2 q=(vT-o)/z;if(q.x<0.||q.y<0.||q.x>1.||q.y>1.){gl_FragColor=vec4(0.);return;}float ed=min(min(q.x,1.-q.x)*.75,min(q.y,1.-q.y));if(ed<.011){gl_FragColor=vec4(1.);return;}float fe=smoothstep(.011,.06,ed);vec3 c=texture2D(t,q).rgb;float mn=min(c.r,min(c.g,c.b)),mx=max(c.r,max(c.g,c.b));
+if(mn>.87){gl_FragColor=vec4(1.);return;}if(mn>.804&&mx-mn<.07){c=mix(c,vec3(1.),(mn-.804)/.066);gl_FragColor=vec4(mix(vec3(1.),c,fe),1.);return;}
 if(hasP>.5){vec3 h=h2(c);float H=h.x*360.;if(h.z>.12&&H>=105.&&H<=165.&&h.y>=.55){h=vec3(fract((P.x+(H-138.)*.45+360.)/360.),min(1.,h.y*P.y),min(1.,h.z*P.z));c=r2(h);}
 else if(H>=270.&&H<=320.&&h.y>=.3){h=vec3(P.w/360.,ash>.5?h.y*.45:min(1.,h.y*1.2),h.z);c=r2(h);}else if(H>=44.&&H<=64.&&h.y>=.75&&h.z>.8){h=vec3(P4/360.,ash>.5?h.y*.4:h.y*.9,h.z);c=r2(h);}}
-gl_FragColor=vec4(c,1.);}`;
+gl_FragColor=vec4(mix(vec3(1.),c,fe),1.);}`;
 const mkGL=(cv,pk)=>{try{const gl=cv.getContext('webgl',{premultipliedAlpha:false,alpha:true,antialias:false});if(!gl)return null;const sh=(t,src)=>{const o=gl.createShader(t);gl.shaderSource(o,src);gl.compileShader(o);if(!gl.getShaderParameter(o,gl.COMPILE_STATUS))throw 0;return o};
 const pr=gl.createProgram();gl.attachShader(pr,sh(gl.VERTEX_SHADER,'attribute vec2 a;varying vec2 vT;void main(){vT=vec2((a.x+1.)/2.,(1.-a.y)/2.);gl_Position=vec4(a,0.,1.);}'));gl.attachShader(pr,sh(gl.FRAGMENT_SHADER,GLFS));gl.linkProgram(pr);if(!gl.getProgramParameter(pr,gl.LINK_STATUS))return null;gl.useProgram(pr);
 const bf=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,bf);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,1,-1,-1,1,1,1]),gl.STATIC_DRAW);const al=gl.getAttribLocation(pr,'a');gl.enableVertexAttribArray(al);gl.vertexAttribPointer(al,2,gl.FLOAT,false,0,0);
