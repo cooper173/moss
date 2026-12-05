@@ -220,7 +220,7 @@ input,textarea,select{color:#1b1b22;-webkit-text-fill-color:#1b1b22;color-scheme
 .born .pic img{z-index:3}.born .pic canvas.bv{z-index:1}.born.vid.vfade .pic img{opacity:1!important;transition:opacity .25s ease-in!important}.born.vid .traits{opacity:0}.born .traits{transition:opacity .4s}.born{overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch}.born .share{position:relative;inset:auto;min-height:100%;grid-template-rows:minmax(min(76vw,380px),1fr) auto}@keyframes yawn{0%{transform:translate(-50%,calc(-50% + var(--cy,0%))) scale(1);opacity:1}35%{transform:translate(-50%,calc(-50% + var(--cy,0%))) scale(1.05,.92);opacity:.35}60%{opacity:.6}100%{transform:translate(-50%,calc(-50% + var(--cy,0%))) scale(1);opacity:1}}.born.on .pic img.yawn{animation:yawn .62s ease-in-out}
 .born.vid .pic{overflow:visible}.born.vid,.born.vid .share{overflow:visible}
 
-.qs .q .ln{height:8px;overflow:visible;position:relative;margin-top:7px;margin-right:8px}.qs .q .ln i{border-radius:4px}.qs .q .ln s{position:absolute;top:-3px;bottom:-3px;width:2px;margin-left:-1px;background:rgba(17,17,17,.22);border-radius:1px}.qs .q .ln .kn{position:absolute;top:50%;width:20px;height:20px;border-radius:50%;background:#fff;border:3px solid var(--c);box-shadow:0 1px 4px rgba(0,0,0,.2);transform:translate(-50%,-50%);box-sizing:border-box}.qs{touch-action:pan-y}.qs.drag .ln i{transition:none!important}.qs.drag .q .ln .kn{transform:translate(-50%,-50%) scale(1.25)}@keyframes nudge{0%,100%{margin-left:0}30%{margin-left:-14px}60%{margin-left:10px}}.qs.hint .q:first-child .ln .kn{animation:nudge 1.1s ease-in-out 1.2s 3}.st4 i{cursor:pointer}.hact{display:flex;gap:6px;margin-top:10px}.hact button{flex:1;min-height:40px;border-radius:20px;border:1.5px solid #d8d6e0;background:#fff;color:#111;font-size:13px;font-weight:700;padding:0 6px}body:not(.dev-on) aside.test{display:none}.qhint{margin:6px 4px 0;font-size:11.5px;color:var(--g);text-align:center;line-height:1.4}
+.qs .q .ln{height:8px;overflow:visible;position:relative;margin-top:7px;margin-right:8px}.qs .q .ln i{border-radius:4px}.qs .q .ln s{position:absolute;top:-3px;bottom:-3px;width:2px;margin-left:-1px;background:rgba(17,17,17,.22);border-radius:1px}.qs .q .ln .kn{position:absolute;top:50%;width:20px;height:20px;border-radius:50%;background:#fff;border:3px solid var(--c);box-shadow:0 1px 4px rgba(0,0,0,.2);transform:translate(-50%,-50%);box-sizing:border-box}.qs{touch-action:pan-y}.qs.drag .ln i{transition:none!important}.qs.drag .q .ln .kn{transform:translate(-50%,-50%) scale(1.25)}@keyframes nudge{0%,100%{margin-left:0}30%{margin-left:-14px}60%{margin-left:10px}}.qs.hint .q:first-child .ln .kn{animation:nudge 1.1s ease-in-out 1.2s 3}.st4 i{cursor:pointer}.hact{display:flex;gap:6px;margin:8px 0 10px}.hact button{flex:1;min-height:36px;border-radius:20px;border:1.5px solid #d8d6e0;background:#fff;color:#111;font-size:13px;font-weight:700;padding:0 6px}body:not(.dev-on) aside.test{display:none}.act[hidden]{display:none}.qhint{margin:6px 4px 0;font-size:11px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--g);text-align:center;line-height:1.4}
 </style>
 </head>
 <body>
@@ -243,7 +243,7 @@ input,textarea,select{color:#1b1b22;-webkit-text-fill-color:#1b1b22;color-scheme
 <span class="st" id="st"></span>
 <div class="lvl"><span id="lv"></span><div class="xp"><i id="xp"></i></div><em id="type"></em></div>
 </div>
-<div class="qs" id="qs"></div><p class="qhint">막대를 밀면 모스가 바뀌어요 · 정식 앱에선 건강 앱 기록이 자동으로 채워져요</p>
+<div class="qs" id="qs"></div><p class="qhint">막대를 밀면 모스가 바뀌어요 · 정식 앱은 건강 앱과 자동 연동</p>
 <div class="act"><button type="button" class="cta" id="cta"></button></div>
 </div>
 </section>
@@ -454,7 +454,7 @@ const o=ok(d),n=o.filter(Boolean).length;
 $('say').textContent=n===3&&!claimed&&(k==='normal'||k==='happy'||k==='diet')?'퀘스트 다 깼다! 상자 열어보자!':k==='diet'&&n<3?`${SAY[body].diet} 퀘스트 ${n}/3`:(SAY[body]||{})[k]||e[2];
 const Q=[['7시간 자기',`${d.s}h`,'/ 7h',d.s/10,.7],['7,000보 걷기',d.st.toLocaleString(),'/ 7,000',d.st/16000,7/16],['물 6잔',`${d.w}잔`,'/ 6잔',d.w/10,.6]];
 $('qs').innerHTML=Q.map((q,i)=>`<button type="button" class="q${o[i]?' done':''}" data-i="${i}"><span class="ic" style="background:${IC[i][0]}"><svg viewBox="0 0 18 18">${o[i]?'<path d="M4 9.5l3.2 3L14 5.5" stroke="'+COL[i]+'" stroke-width="2.4" fill="none" stroke-linecap="round" stroke-linejoin="round"/>':IC[i][1]}</svg></span><div><b>${q[0]}</b><div class="ln" style="--c:${COL[i]}"><i style="width:${Math.max(3,q[3]*100)}%"></i><s style="left:${q[4]*100}%"></s><em class="kn" style="left:${q[3]*100}%"></em></div></div><span class="v">${q[1]}<small>${q[2]}</small></span></button>`).join('');
-const cta=$('cta');const ready=n===3&&!claimed;cta.classList.toggle('go',ready);
+const cta=$('cta');const ready=n===3&&!claimed;cta.classList.toggle('go',ready);cta.parentElement.hidden=!ready;
 cta.innerHTML=ready?'오늘의 상자 열기 <i>+30 코인</i>':claimed?'오늘 상자는 받았어요':k==='lazy'?'같이 산책 가기':k==='sleepy'?'오늘은 일찍 자기':k==='thirsty'?'물 한 잔 마시기':`물 한 잔 기록 · 퀘스트 ${n}/3`;
 const all=past.concat([d]),tot=all.reduce((a,x)=>a+ok(x).filter(Boolean).length,0);
 const aS=all.reduce((a,x)=>a+x.s,0)/7,aT=all.reduce((a,x)=>a+x.st,0)/7;
