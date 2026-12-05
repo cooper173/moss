@@ -575,7 +575,7 @@ const HK=['braid','bob','pony','buns','afro','mohawk','buzz'],BK=['noodle','shor
 const tiers=a=>({al:a>=60?4:a>=50?3:a>=40?2:a>=30?1:0,yl:a<7?3:a<13?2:a<20?1:0});
 const myAge=()=>per&&per.by?YR-per.by:30;
 const enc=g=>'MOSS-'+((((((g.sex==='m'?1:0)*7+HK.indexOf(g.hair))*7+BK.indexOf(g.body))*5+PK.indexOf(g.pal))*100+Math.min(99,Math.max(0,g.age))).toString(36).toUpperCase().padStart(4,'0'));
-const dec=c=>{c=String(c||'').toUpperCase().replace(/^MOSS-?/,'').replace(/[^0-9A-Z]/g,'');if(!c)return null;let n=parseInt(c,36);if(!(n>=0)||n>=49000)return null;const age=n%100;n=Math.floor(n/100);const pi=n%5;n=Math.floor(n/5);const bi=n%7;n=Math.floor(n/7);const hi=n%7;n=Math.floor(n/7);return {sex:n?'m':'f',hair:HK[hi],body:BK[bi],pal:PK[pi],age}};
+const dec=c=>{c=String(c||'').toUpperCase();const mm=c.match(/MOSS[\s\-_:]*([0-9A-Z]{1,5})(?![0-9A-Z])/);c=mm?mm[1]:c.replace(/[^0-9A-Z]/g,'');if(!c||c.length>5)return null;let n=parseInt(c,36);if(!(n>=0)||n>=49000)return null;const age=n%100;n=Math.floor(n/100);const pi=n%5;n=Math.floor(n/5);const bi=n%7;n=Math.floor(n/7);const hi=n%7;n=Math.floor(n/7);return {sex:n?'m':'f',hair:HK[hi],body:BK[bi],pal:PK[pi],age}};
 const me=()=>({sex,hair,body,pal,age:myAge()});
 const drawMoss=async g=>{const t=tiers(g.age);return PX(await recolor(`c/${g.sex}_${g.hair}_${g.body}.png#0`,g.pal,t.al,t.yl),520)};
 const fit=(c,txt,max,size,weight)=>{let f=size;do{c.font=`${weight} ${f}px ${PIXEL?'Galmuri,':''}system-ui,-apple-system,'Apple SD Gothic Neo','Noto Sans KR',sans-serif`;f-=2}while(c.measureText(txt).width>max&&f>12)};
