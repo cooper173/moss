@@ -39,7 +39,7 @@ button:focus-visible{outline:2px solid #6e56cf;outline-offset:2px}
 .hero{position:relative;border-radius:26px;background:var(--t,#e8f6df);overflow:hidden;transition:background .35s;min-height:260px}
 .spr{position:absolute;left:0;right:0;top:72px;bottom:46px}
 .spr img{position:absolute;left:50%;bottom:0;max-height:100%;max-width:94%;transform:translateX(-50%);opacity:0;transition:opacity .25s}
-.spr img.on{opacity:1}#dm[hidden],#gg[hidden]{display:none}.spr img{height:100%;width:94%;max-height:none;max-width:none;object-fit:contain;object-position:50% 100%}
+.spr img.on{opacity:1}#dm[hidden],#gg[hidden],#pay[hidden]{display:none}.spr img{height:100%;width:94%;max-height:none;max-width:none;object-fit:contain;object-position:50% 100%}
 .sh{position:absolute;left:50%;bottom:40px;width:46%;height:16px;transform:translateX(-50%);border-radius:50%;background:rgba(0,0,0,.08)}
 .bub{position:absolute;left:14px;top:14px;max-width:calc(100% - 110px);background:#fff;border-radius:16px 16px 16px 4px;padding:8px 12px;font-size:13.5px;font-weight:500;line-height:1.4;box-shadow:0 2px 8px rgba(0,0,0,.06)}
 .st{position:absolute;right:14px;top:16px;font-size:12px;font-weight:700;background:rgba(255,255,255,.75);padding:3px 10px;border-radius:12px;white-space:nowrap}
@@ -250,7 +250,7 @@ input,textarea,select{color:#1b1b22;-webkit-text-fill-color:#1b1b22;color-scheme
 <section class="view" id="v-box" hidden><div class="pad"><h2>상점</h2><p>상자를 열어 숨은 모스를 모으고, 연속 기록으로 머리에 식물을 키워요.</p>
 <div class="bx"><svg viewBox="0 0 100 100"><path d="M15 35l35-15 35 15v40L50 92 15 75z" fill="#ece8fb"/><path d="M15 35l35 15v42L15 75z" fill="#d9d1f7"/><path d="M15 35l35-15 35 15v40L50 92 15 75zM15 35l35 15 35-15M50 50v42" stroke="#6e56cf" stroke-width="3" fill="none" stroke-linejoin="round"/></svg></div>
 <button type="button" class="cta go" id="buy">상자 열기 <i>100 코인</i></button>
-<button type="button" class="paybtn" id="pay">코인 300개 바로 받기 <i>₩1,200</i></button>
+<button type="button" class="paybtn" id="pay" hidden>코인 300개 바로 받기 <i>₩1,200</i></button>
 <div class="odds"><div><span>일반 6종</span><b>각 14%</b></div><div><span>레어 (밤샘 마감)</span><b>16%</b></div></div>
 </div>
 <div class="pad shop"><h2>꾸미기</h2><p>연속으로 기록하면 머리카락 끝에서 잎과 꽃이 자라요. 3일, 7일, 14일, 30일마다 한 단계씩 커져요.</p><div class="plant" id="plant"></div><div class="gg" id="gg" hidden></div></div></section>
