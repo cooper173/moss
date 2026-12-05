@@ -215,7 +215,7 @@ input,textarea,select{color:#1b1b22;-webkit-text-fill-color:#1b1b22;color-scheme
 @media(max-height:760px){.hero{height:auto;min-height:220px}.home{grid-template-rows:minmax(0,1fr) auto auto;overflow:hidden}.qs .q{padding-top:6px;padding-bottom:6px}.cta{height:50px}}
 .test .ab button{background:var(--card);color:var(--ink);border:1.5px solid currentColor}
 
-.born .pic canvas.bv{position:absolute;left:50%;top:-12%;height:113.9%;aspect-ratio:3/4;transform:translate(-50%,-20.5%);mix-blend-mode:multiply;pointer-events:none;transition:opacity .35s,transform 1.1s cubic-bezier(.3,1.25,.5,1)}.born .pic canvas.bv.up{transform:translate(-50%,0)}
+.born .pic canvas.bv{position:absolute;left:50%;top:-12%;height:113.9%;aspect-ratio:3/4;transform:translate(-50%,0);mix-blend-mode:multiply;pointer-events:none;transition:opacity .35s}
 .born.vid .pic img{opacity:0!important;transform:translateX(-50%) scale(1)!important;transition:opacity .35s!important}
 .born.vid .traits{opacity:0}.born .traits{transition:opacity .4s}
 </style>
@@ -500,9 +500,13 @@ const px=(i/4)%W,py=Math.floor(i/4/W);if(fr){const sx=Math.floor((px+py*.35)/3),
 if(!P)continue;let nh=h,ns=s,nv=v;if(t===1){nh=(P[0]+(h-138)*.45+360)%360;ns=Math.min(1,s*P[1]);nv=Math.min(1,v*P[2])}else if(t===2){nh=P[3];ns=pk==='ash'?s*.45:Math.min(1,s*1.2)}else{nh=P[4];ns=pk==='ash'?s*.4:s*.9}const [r,g,b]=hsv2rgb(nh,ns,nv);a[i]=r;a[i+1]=g;a[i+2]=b}};
 const prepVid=()=>{BV=null;const k=`${sex}_${hair}_${body}`,e=VID[k];if(!e||matchMedia('(prefers-reduced-motion: reduce)').matches)return;const v=document.createElement('video');v.muted=true;v.playsInline=true;v.setAttribute('playsinline','');v.preload='auto';v.crossOrigin='anonymous';v.src=e[0];BV={v,t:e[1],k,ready:false};v.addEventListener('loadeddata',()=>{if(BV&&BV.v===v)BV.ready=true},{once:true});try{v.load()}catch(_){}};
 const playVid=()=>{const b=BV;if(!b)return false;const born=$('born'),pic=$('bpic');pic.querySelectorAll('canvas.bv').forEach(c=>c.remove());const v=b.v,cv=document.createElement('canvas');cv.className='bv';cv.width=384;cv.height=512;const x=cv.getContext('2d',{willReadFrequently:true});pic.appendChild(cv);born.classList.add('vid');
-let done=false,raf=0,tainted=false;const end=()=>{if(done)return;done=true;cancelAnimationFrame(raf);born.classList.remove('vid');cv.style.opacity=0;setTimeout(()=>cv.remove(),450);try{v.pause()}catch(_){} };
-const draw=()=>{if(done)return;x.drawImage(v,0,0,384,512);if(!tainted){try{const D=x.getImageData(0,0,384,512);recolorPx(D.data,384,pal,ageLv);x.putImageData(D,0,0)}catch(e){tainted=true}}if(v.ended||v.currentTime>=v.duration-.12){end();return}raf=requestAnimationFrame(draw)};
-const go=()=>{setTimeout(()=>cv.classList.add('up'),850);try{v.currentTime=b.t}catch(_){}const p=v.play();if(p&&p.catch)p.catch(()=>end());raf=requestAnimationFrame(draw)};
+let done=false,raf=0,tainted=false,placed=false;
+const place=D=>{placed=true;let x0=384,y0=512,x1=0,y1=0;const a=D.data;for(let y=0;y<512;y+=3)for(let x=0;x<384;x+=3){const i=(y*384+x)*4;if(a[i]<200||a[i+1]<200||a[i+2]<200){if(x<x0)x0=x;if(x>x1)x1=x;if(y<y0)y0=y;if(y>y1)y1=y}}
+if(x1<=x0)return;const bx=(x0+x1)/2,by=(y0+y1)/2,bw=x1-x0,cr=cv.getBoundingClientRect(),pr=pic.getBoundingClientRect(),k=cr.width/384,S=Math.min(2.4,Math.max(1.2,pr.width*.5/(bw*k)));
+cv.style.transition='none';cv.style.transformOrigin=`${bx/3.84}% ${by/5.12}%`;cv.style.transform=`translate(-50%,0) translate(${pr.left+pr.width/2-(cr.left+bx*k)}px,${pr.top+pr.height*.48-(cr.top+by*k)}px) scale(${S})`;
+setTimeout(()=>{if(done)return;cv.style.transition='opacity .35s,transform 1.2s cubic-bezier(.34,1.2,.5,1)';cv.style.transform='translate(-50%,0)'},900)};const end=()=>{if(done)return;done=true;cancelAnimationFrame(raf);born.classList.remove('vid');cv.style.opacity=0;setTimeout(()=>cv.remove(),450);try{v.pause()}catch(_){} };
+const draw=()=>{if(done)return;x.drawImage(v,0,0,384,512);if(!tainted){try{const D=x.getImageData(0,0,384,512);recolorPx(D.data,384,pal,ageLv);x.putImageData(D,0,0);if(!placed)place(D)}catch(e){tainted=true}}if(v.ended||v.currentTime>=v.duration-.12){end();return}raf=requestAnimationFrame(draw)};
+const go=()=>{try{v.currentTime=b.t}catch(_){}const p=v.play();if(p&&p.catch)p.catch(()=>end());raf=requestAnimationFrame(draw)};
 if(b.ready)go();else{v.addEventListener('loadeddata',go,{once:true});setTimeout(()=>{if(!b.ready)end()},2500)}
 v.addEventListener('error',end,{once:true});setTimeout(end,6000);return true};
 const result=p=>{B.step=4;const G=genes(p);
