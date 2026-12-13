@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>내가 만든 우주선 · SPACE HEROES 시안</title>
+<style>
+:root{--o:#F5AC48;--p:#613173;--m:#D64776;--t:#68C3C6;--i:#5B67AE;--cream:#FFF4E6}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;background:var(--o);font-family:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Noto Sans KR",sans-serif;color:#2b1636;overflow:hidden}
+#c{position:fixed;inset:0;width:100%;height:100%;display:block}
+.ui{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;pointer-events:none;padding:max(18px,env(safe-area-inset-top)) 18px max(20px,env(safe-area-inset-bottom))}
+.ui>*{pointer-events:auto}
+h1{font-size:26px;font-weight:900;letter-spacing:-.5px;color:#fff;text-shadow:0 2px 0 rgba(97,49,115,.35);text-align:center;margin-top:8px}
+.sub{color:#fff;font-size:15px;font-weight:600;margin-top:6px;text-align:center;opacity:.95}
+.sp{flex:1;pointer-events:none}
+.btns{display:flex;flex-direction:column;gap:10px;width:100%;max-width:360px}
+button,.file{border:0;border-radius:18px;padding:16px 18px;font-size:17px;font-weight:800;font-family:inherit;cursor:pointer;display:block;text-align:center;width:100%}
+.pri{background:var(--m);color:#fff;box-shadow:0 5px 0 #a52f58}
+.sec{background:#fff;color:var(--p);box-shadow:0 5px 0 rgba(97,49,115,.25)}
+.row{display:flex;gap:10px}
+.row>*{flex:1}
+.small{font-size:12px;color:#fff;opacity:.85;text-align:center;margin-top:8px}
+.big{font-size:96px;font-weight:900;color:#fff;text-shadow:0 6px 0 rgba(97,49,115,.35);margin-top:18vh;pointer-events:none}
+.name{width:100%;border:0;border-radius:14px;padding:14px;font-size:17px;font-weight:700;font-family:inherit;text-align:center;margin-bottom:10px}
+.bubble{background:#fff;border-radius:18px;padding:12px 16px;font-weight:800;font-size:16px;color:var(--p);margin-top:10px;box-shadow:0 4px 0 rgba(97,49,115,.2);text-align:center;max-width:340px}
+[hidden]{display:none!important}
+.badge{position:fixed;right:10px;bottom:8px;font-size:10px;color:#fff;opacity:.7;pointer-events:none}
+</style>
+</head>
+<body>
+<canvas id="c"></canvas>
+
+<div class="ui" id="s1">
+  <h1>내가 만든 우주선</h1>
+  <p class="sub">블록이나 그림으로 만든 우주선을 찍어 주면<br>모모와 피코가 타고 날아가요!</p>
+  <div class="sp"></div>
+  <div class="btns">
+    <label class="file pri">📷 우주선 사진 찍기<input id="f" type="file" accept="image/*" capture="environment" hidden></label>
+    <div class="row"><button class="sec" data-s="block">블록 예시</button><button class="sec" data-s="draw">그림 예시</button></div>
+    <p class="small">시안 버전 · 올린 사진은 기기 밖으로 나가지 않아요</p>
+  </div>
+</div>
+
+<div class="ui" id="s2" hidden>
+  <div class="bubble" id="say">우와, 멋진 우주선이다! 타 볼까?</div>
+  <div class="sp"></div>
+  <div class="btns"><button class="pri" id="go">🚀 3, 2, 1 발사!</button></div>
+</div>
+
+<div class="ui" id="s3" hidden><div class="big" id="cd">3</div></div>
+
+<div class="ui" id="s4" hidden>
+  <div class="bubble" id="say2">우주 도착!</div>
+  <div class="sp"></div>
+  <div class="btns">
+    <input class="name" id="nm" maxlength="10" placeholder="우주선 이름 짓기 (예: 번개호)">
+    <div class="row"><button class="pri" id="save">사진 저장</button><button class="sec" id="again">다시 하기</button></div>
+  </div>
+</div>
+<div class="badge">SPACE HEROES · 시안</div>
+
+<script>
+(()=>{
+const CDN='https://d2ol7oe51mr4n9.cloudfront.net/user_3CvnMSW44xULbSIURGCxQHmJWA7/';
+const SRC={momo:CDN+'6083ff81-b03a-475e-b325-1462205a8a69.png',piko:CDN+'adf703f1-d56b-4de0-a53e-eaebb5b33595.png',block:CDN+'1971a23d-9f4e-4006-9528-1c5de3d34f59.png',draw:CDN+'6bd1e075-65aa-4072-8718-dad14d6e32e7.png'};
+const $=id=>document.getElementById(id);
+const cv=$('c'),x=cv.getContext('2d');
+let W=0,H=0,DPR=1;
+const fit=()=>{DPR=Math.min(2,devicePixelRatio||1);W=innerWidth;H=innerHeight;cv.width=W*DPR;cv.height=H*DPR;x.setTransform(DPR,0,0,DPR,0,0)};
+addEventListener('resize',fit);fit();
+const load=(s,cors)=>new Promise((ok,no)=>{const i=new Image();if(cors)i.crossOrigin='anonymous';i.onload=()=>ok(i);i.onerror=no;i.src=s});
+const IM={};
+Promise.all(['momo','piko'].map(k=>load(SRC[k],1).then(i=>IM[k]=i))).catch(()=>{});
+
+// stickerize an uploaded photo: rounded white border
+const sticker=img=>{const m=900,s=Math.min(1,m/Math.max(img.width,img.height)),w=img.width*s,h=img.height*s,b=18,c=document.createElement('canvas');c.width=w+b*2;c.height=h+b*2;const g=c.getContext('2d');const rr=(X,Y,ww,hh,r)=>{g.beginPath();g.moveTo(X+r,Y);g.arcTo(X+ww,Y,X+ww,Y+hh,r);g.arcTo(X+ww,Y+hh,X,Y+hh,r);g.arcTo(X,Y+hh,X,Y,r);g.arcTo(X,Y,X+ww,Y,r);g.closePath()};g.fillStyle='#fff';rr(0,0,c.width,c.height,34);g.fill();g.save();rr(b,b,w,h,22);g.clip();g.drawImage(img,b,b,w,h);g.restore();return c};
+
+// scene state
+let ship=null,phase='idle',t0=0,launchT=0,stars=[],clouds=[],planets=[];
+const rnd=(a,b)=>a+Math.random()*(b-a);
+const seed=()=>{stars=Array.from({length:40},()=>({x:Math.random(),y:Math.random(),r:rnd(1.5,3.5),s:rnd(.3,1)}));clouds=Array.from({length:6},(_,i)=>({x:Math.random(),y:i/6+rnd(-.05,.05),w:rnd(.22,.4),s:rnd(.6,1.2)}));planets=[{x:.16,y:.2,r:.07,c:'#D64776',ring:1},{x:.84,y:.34,r:.045,c:'#68C3C6'},{x:.78,y:.08,r:.03,c:'#5B67AE'}]};
+seed();
+
+const lerp=(a,b,k)=>a+(b-a)*k;
+const mix=(c1,c2,k)=>{const p=s=>[1,3,5].map(i=>parseInt(s.slice(i,i+2),16));const a=p(c1),b=p(c2);return`rgb(${a.map((v,i)=>Math.round(lerp(v,b[i],k))).join(',')})`};
+const ease=k=>k<0?0:k>1?1:k*k*(3-2*k);
+const cloud=(cx,cy,w)=>{const h=w*.32;x.beginPath();x.roundRect?x.roundRect(cx-w/2,cy-h/2,w,h,h/2):x.rect(cx-w/2,cy-h/2,w,h);x.fill();x.beginPath();x.arc(cx-w*.12,cy-h*.35,h*.55,0,7);x.arc(cx+w*.14,cy-h*.25,h*.42,0,7);x.fill()};
+
+let lastSay=0;
+const draw=now=>{
+  requestAnimationFrame(draw);
+  const T=(now-t0)/1000;
+  const L=phase==='fly'||phase==='done'?(now-launchT)/1000:0;
+  const space=ease((L-.6)/2.2); // 0 orange room -> 1 purple space
+  x.fillStyle=mix('#F5AC48','#613173',space);x.fillRect(0,0,W,H);
+  // stars
+  if(space>0){x.fillStyle=`rgba(255,240,200,${space})`;for(const s of stars){const yy=((s.y+L*.05*s.s)%1)*H;x.beginPath();x.arc(s.x*W,yy,s.r,0,7);x.fill()}}
+  // planets
+  for(const p of planets){const yy=((p.y+(space?L*.02:0))%1.2)*H,rr=p.r*Math.min(W,H)*2;x.fillStyle=p.c;x.beginPath();x.arc(p.x*W,yy,rr,0,7);x.fill();if(p.ring){x.strokeStyle='#F5AC48';x.lineWidth=rr*.22;x.beginPath();x.ellipse(p.x*W,yy,rr*1.6,rr*.45,-.35,0,7);x.stroke()}}
+  // clouds (scroll down while flying)
+  x.fillStyle='rgba(255,244,230,.95)';
+  for(const c of clouds){let yy=c.y+(L>0?L*.25*c.s:0);yy=((yy%1.2)+1.2)%1.2-.1;cloud(c.x*W,yy*H,c.w*Math.min(W,560))}
+  // floor (room) slides away
+  const floorY=H*.82+ease(L/1.2)*H*.4;
+  x.fillStyle='#D64776';x.beginPath();x.ellipse(W/2,floorY+H*.12,W*.75,H*.14,0,0,7);x.fill();
+  if(!ship)return;
+  // ship transform
+  const maxW=Math.min(W*.78,430),maxH=H*.36;
+  const sc=Math.min(maxW/ship.width,maxH/ship.height);
+  const sw=ship.width*sc,sh=ship.height*sc;
+  let cx=W/2,cy=H*.6;
+  const intro=ease(T/.9);cy=lerp(H*1.1,cy,intro);
+  let rot=Math.sin(T*1.6)*.03,bob=Math.sin(T*2.2)*6;
+  if(phase==='count'){cx+=Math.sin(now/30)*3;cy+=Math.cos(now/27)*2}
+  if(phase==='fly'||phase==='done'){
+    const up=ease(L/1.4);cy=lerp(H*.6,H*.5,up);bob=Math.sin(T*2.2)*10;rot=Math.sin(T*1.3)*.06;
+    // flame puffs
+    x.fillStyle='rgba(255,244,230,.9)';
+    for(let i=0;i<7;i++){const k=((L*2.4+i/7)%1),py=cy+sh*.45+k*H*.35,px=cx+Math.sin(i*2.1+L*3)*sw*.18;x.globalAlpha=1-k;x.beginPath();x.arc(px,py,(16+k*30)*(sw/360),0,7);x.fill()}
+    x.globalAlpha=1;
+  }
+  x.save();x.translate(cx,cy+bob);x.rotate(rot);
+  // soft shadow plate under the sticker
+  x.drawImage(ship,-sw/2,-sh/2,sw,sh);
+  // riders
+  const ch=Math.max(70,sh*.5);
+  if(IM.piko){const p=IM.piko,w=ch*p.width/p.height;x.drawImage(p,sw*.12-w/2,-sh*.18-ch*.78,w,ch)}
+  if(IM.momo){const m=IM.momo,w=ch*1.05*m.width/m.height,wave=Math.sin(T*6)*.06;x.save();x.translate(-sw*.16,-sh*.18);x.rotate(wave);x.drawImage(m,-w/2,-ch*1.05*.8,w,ch*1.05);x.restore()}
+  x.restore();
+  if(phase==='fly'&&L>3.2){phase='done';show('s4');$('say2').textContent='우주 도착! 모모: "또 만들어 줘!"'}
+};
+t0=performance.now();requestAnimationFrame(draw);
+
+const show=id=>['s1','s2','s3','s4'].forEach(k=>$(k).hidden=k!==id);
+const start=img=>{ship=img;phase='ready';t0=performance.now();launchT=0;seed();show('s2');$('say').textContent=['우와, 멋진 우주선이다! 타 볼까?','이거 네가 만든 거야? 대박!','피코: 조종석은 내가 맡을게!'][Math.floor(Math.random()*3)]};
+document.querySelectorAll('[data-s]').forEach(b=>b.onclick=()=>load(SRC[b.dataset.s],1).then(start).catch(()=>alert('이미지를 불러오지 못했어요')));
+$('f').onchange=e=>{const f=e.target.files[0];if(!f)return;const u=URL.createObjectURL(f);load(u).then(i=>start(sticker(i)))};
+$('go').onclick=()=>{phase='count';show('s3');let n=3;$('cd').textContent=n;const iv=setInterval(()=>{n--;if(n>0){$('cd').textContent=n}else{clearInterval(iv);phase='fly';launchT=performance.now();show('');}},800)};
+$('again').onclick=()=>{phase='idle';ship=null;$('nm').value='';show('s1')};
+$('save').onclick=()=>{
+  try{const nm=$('nm').value.trim();if(nm){x.save();x.fillStyle='#fff';x.font='900 28px -apple-system,"Apple SD Gothic Neo",sans-serif';x.textAlign='center';x.fillText('🚀 '+nm,W/2,H*.16);x.restore()}
+  const a=document.createElement('a');a.download=(nm||'my-spaceship')+'.png';a.href=cv.toDataURL('image/png');a.click()}catch(e){alert('이 브라우저에서는 저장이 안 돼요. 화면을 캡처해 주세요!')}
+};
+})();
+</script>
+</body>
+</html>
