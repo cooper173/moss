@@ -79,7 +79,7 @@ const sticker=img=>{const m=900,s=Math.min(1,m/Math.max(img.width,img.height)),w
 // scene state
 let ship=null,phase='idle',t0=0,launchT=0,stars=[],clouds=[],planets=[];
 const rnd=(a,b)=>a+Math.random()*(b-a);
-const seed=()=>{stars=Array.from({length:40},()=>({x:Math.random(),y:Math.random(),r:rnd(1.5,3.5),s:rnd(.3,1)}));clouds=Array.from({length:6},(_,i)=>({x:Math.random(),y:i/6+rnd(-.05,.05),w:rnd(.22,.4),s:rnd(.6,1.2)}));planets=[{x:.16,y:.2,r:.07,c:'#D64776',ring:1},{x:.84,y:.34,r:.045,c:'#68C3C6'},{x:.78,y:.08,r:.03,c:'#5B67AE'}]};
+const seed=()=>{stars=Array.from({length:40},()=>({x:Math.random(),y:Math.random(),r:rnd(1.5,3.5),s:rnd(.3,1)}));clouds=Array.from({length:6},(_,i)=>({x:Math.random(),y:i/6+rnd(-.05,.05),w:rnd(.22,.4),s:rnd(.6,1.2)}));planets=[{x:.12,y:.32,r:.05,c:'#D64776',ring:1},{x:.84,y:.34,r:.045,c:'#68C3C6'},{x:.78,y:.08,r:.03,c:'#5B67AE'}]};
 seed();
 
 const lerp=(a,b,k)=>a+(b-a)*k;
@@ -104,7 +104,7 @@ const draw=now=>{
   // floor (room) slides away
   const floorY=H*.82+ease(L/1.2)*H*.4;
   x.fillStyle='#D64776';x.beginPath();x.ellipse(W/2,floorY+H*.12,W*.75,H*.14,0,0,7);x.fill();
-  if(!ship)return;
+  if(!ship){const ch=Math.min(H*.3,260),by=H*.72+Math.sin(T*2)*5;if(IM.momo){const m=IM.momo,w=ch*m.width/m.height;x.save();x.translate(W/2-w*.55,by);x.rotate(Math.sin(T*5)*.05);x.drawImage(m,-w/2,-ch,w,ch);x.restore()}if(IM.piko){const p=IM.piko,w=ch*.92*p.width/p.height;x.drawImage(p,W/2+w*.55-w/2,by-ch*.92+Math.sin(T*2+1)*4,w,ch*.92)}return}
   // ship transform
   const maxW=Math.min(W*.78,430),maxH=H*.36;
   const sc=Math.min(maxW/ship.width,maxH/ship.height);
